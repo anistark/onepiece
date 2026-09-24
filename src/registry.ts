@@ -2,7 +2,7 @@
 // The components themselves are copy-first Runek source under src/runek; they
 // import the runtime from the `@runek/core` npm package. See `just vendor` to
 // refresh them from the registry.
-import type { ComponentRegistry } from '@runek/core'
+import type { ComponentRegistry, CompositeDef } from '@runek/core'
 import { Arch } from './runek/Arch'
 import { Barrel } from './runek/Barrel'
 import { Bed } from './runek/Bed'
@@ -19,6 +19,8 @@ import { Clouds } from './runek/Clouds'
 import { Compass } from './runek/Compass'
 import { Counter } from './runek/Counter'
 import { Crate } from './runek/Crate'
+import houseComposite from './runek/composites/house.json'
+import roomComposite from './runek/composites/room.json'
 import { Dock } from './runek/Dock'
 import { Door } from './runek/Door'
 import { Fence } from './runek/Fence'
@@ -28,20 +30,20 @@ import { Flowers } from './runek/Flowers'
 import { Fountain } from './runek/Fountain'
 import { Grass } from './runek/Grass'
 import { Hedge } from './runek/Hedge'
-import { House } from './runek/House'
 import { Hut } from './runek/Hut'
 import { Lake } from './runek/Lake'
 import { Lamp } from './runek/Lamp'
+import { Level } from './runek/Level'
 import { LightRig } from './runek/LightRig'
 import { Ocean } from './runek/Ocean'
 import { Path } from './runek/Path'
+import { Person } from './runek/Person'
 import { Pillar } from './runek/Pillar'
 import { Plant } from './runek/Plant'
 import { Player } from './runek/Player'
 import { Road } from './runek/Road'
 import { Rocks } from './runek/Rocks'
 import { Roof } from './runek/Roof'
-import { Room } from './runek/Room'
 import { Rug } from './runek/Rug'
 import { Sailboat } from './runek/Sailboat'
 import { Shelf } from './runek/Shelf'
@@ -99,20 +101,23 @@ export const registry: ComponentRegistry = {
   Grass,
   Hedge,
   Helm,
-  House,
+  // Composites: data-only arrangements of parts, expanded by the renderer.
+  House: houseComposite as unknown as CompositeDef,
   Hut,
   Lake,
   Lamp,
+  Level,
   LightRig,
   Ocean,
   Path,
+  Person,
   Pillar,
   Plant,
   Player,
   Road,
   Rocks,
   Roof,
-  Room,
+  Room: roomComposite as unknown as CompositeDef,
   Rug,
   Sailboat,
   Shelf,

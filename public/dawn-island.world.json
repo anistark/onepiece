@@ -72,13 +72,111 @@
 
     { "type": "Sign", "props": { "children": "FOOSHA", "position": [-7, 3.2, 96], "rotation": [0, 0.2, 0], "variant": "display", "size": 1.6, "glow": true } },
 
-    { "type": "House", "props": { "position": [-8, 0.42, 48], "size": [7, 7], "height": 3, "roofStyle": "gable", "seed": 3 } },
-    { "type": "House", "props": { "position": [8, 0.42, 46], "size": [8, 7], "height": 3, "roofStyle": "gable", "seed": 4 } },
-    { "type": "House", "props": { "position": [-14, 0.42, 62], "size": [6, 6], "height": 2.6, "roofStyle": "gable", "seed": 5 } },
-    { "type": "House", "props": { "position": [-8, 0.42, 74], "size": [7, 6], "height": 2.8, "roofStyle": "gable", "seed": 6 } },
-    { "type": "House", "props": { "position": [9, 0.42, 70], "size": [6, 6], "height": 2.6, "roofStyle": "gable", "seed": 2 } },
-    { "type": "House", "props": { "position": [-16, 0.42, 88], "size": [6, 5], "height": 2.5, "roofStyle": "gable", "seed": 23 } },
-    { "type": "House", "props": { "position": [14, 0.42, 88], "size": [7, 6], "height": 2.8, "roofStyle": "gable", "seed": 24 } },
+    {
+      "type": "Group",
+      "props": { "position": [-8, 0.42, 48] },
+      "children": [
+        { "type": "Floor", "props": { "position": [0, 0, 0], "size": [7, 7], "thickness": 0.2 } },
+        { "type": "Wall", "props": { "height": 3, "thickness": 0.2, "position": [0, 0, -3.5], "width": 7 } },
+        { "type": "Wall", "props": { "height": 3, "thickness": 0.2, "position": [0, 0, 3.5], "width": 7, "openings": [{ "width": 1, "height": 2.1 }] } },
+        { "type": "Wall", "props": { "height": 3, "thickness": 0.2, "position": [-3.5, 0, 0], "rotation": [0, 1.5707963267948966, 0], "width": 7, "openings": [{ "width": 1.3, "height": 1.2, "sill": 1 }] } },
+        { "type": "Wall", "props": { "height": 3, "thickness": 0.2, "position": [3.5, 0, 0], "rotation": [0, 1.5707963267948966, 0], "width": 7, "openings": [{ "width": 1.3, "height": 1.2, "sill": 1 }] } },
+        { "type": "Door", "props": { "position": [0, 0, 3.5], "width": 1, "height": 2.1, "openAngle": -1.1 } },
+        { "type": "Window", "props": { "position": [-3.5, 1, 0], "rotation": [0, 1.5707963267948966, 0], "width": 1.3, "height": 1.2 } },
+        { "type": "Window", "props": { "position": [3.5, 1, 0], "rotation": [0, 1.5707963267948966, 0], "width": 1.3, "height": 1.2 } },
+        { "type": "Roof", "props": { "position": [0, 3, 0], "size": [7, 7], "style": "gable" } }
+      ]
+    },
+    {
+      "type": "Group",
+      "props": { "position": [8, 0.42, 46] },
+      "children": [
+        { "type": "Floor", "props": { "position": [0, 0, 0], "size": [8, 7], "thickness": 0.2 } },
+        { "type": "Wall", "props": { "height": 3, "thickness": 0.2, "position": [0, 0, -3.5], "width": 8 } },
+        { "type": "Wall", "props": { "height": 3, "thickness": 0.2, "position": [0, 0, 3.5], "width": 8, "openings": [{ "width": 1, "height": 2.1 }] } },
+        { "type": "Wall", "props": { "height": 3, "thickness": 0.2, "position": [-4, 0, 0], "rotation": [0, 1.5707963267948966, 0], "width": 7, "openings": [{ "width": 1.3, "height": 1.2, "sill": 1 }] } },
+        { "type": "Wall", "props": { "height": 3, "thickness": 0.2, "position": [4, 0, 0], "rotation": [0, 1.5707963267948966, 0], "width": 7, "openings": [{ "width": 1.3, "height": 1.2, "sill": 1 }] } },
+        { "type": "Door", "props": { "position": [0, 0, 3.5], "width": 1, "height": 2.1, "openAngle": -1.1 } },
+        { "type": "Window", "props": { "position": [-4, 1, 0], "rotation": [0, 1.5707963267948966, 0], "width": 1.3, "height": 1.2 } },
+        { "type": "Window", "props": { "position": [4, 1, 0], "rotation": [0, 1.5707963267948966, 0], "width": 1.3, "height": 1.2 } },
+        { "type": "Roof", "props": { "position": [0, 3, 0], "size": [8, 7], "style": "gable" } }
+      ]
+    },
+    {
+      "type": "Group",
+      "props": { "position": [-14, 0.42, 62] },
+      "children": [
+        { "type": "Floor", "props": { "position": [0, 0, 0], "size": [6, 6], "thickness": 0.2 } },
+        { "type": "Wall", "props": { "height": 2.6, "thickness": 0.2, "position": [0, 0, -3], "width": 6 } },
+        { "type": "Wall", "props": { "height": 2.6, "thickness": 0.2, "position": [0, 0, 3], "width": 6, "openings": [{ "width": 1, "height": 2.1 }] } },
+        { "type": "Wall", "props": { "height": 2.6, "thickness": 0.2, "position": [-3, 0, 0], "rotation": [0, 1.5707963267948966, 0], "width": 6, "openings": [{ "width": 1.3, "height": 1.2, "sill": 1 }] } },
+        { "type": "Wall", "props": { "height": 2.6, "thickness": 0.2, "position": [3, 0, 0], "rotation": [0, 1.5707963267948966, 0], "width": 6, "openings": [{ "width": 1.3, "height": 1.2, "sill": 1 }] } },
+        { "type": "Door", "props": { "position": [0, 0, 3], "width": 1, "height": 2.1, "openAngle": -1.1 } },
+        { "type": "Window", "props": { "position": [-3, 1, 0], "rotation": [0, 1.5707963267948966, 0], "width": 1.3, "height": 1.2 } },
+        { "type": "Window", "props": { "position": [3, 1, 0], "rotation": [0, 1.5707963267948966, 0], "width": 1.3, "height": 1.2 } },
+        { "type": "Roof", "props": { "position": [0, 2.6, 0], "size": [6, 6], "style": "gable" } }
+      ]
+    },
+    {
+      "type": "Group",
+      "props": { "position": [-8, 0.42, 74] },
+      "children": [
+        { "type": "Floor", "props": { "position": [0, 0, 0], "size": [7, 6], "thickness": 0.2 } },
+        { "type": "Wall", "props": { "height": 2.8, "thickness": 0.2, "position": [0, 0, -3], "width": 7 } },
+        { "type": "Wall", "props": { "height": 2.8, "thickness": 0.2, "position": [0, 0, 3], "width": 7, "openings": [{ "width": 1, "height": 2.1 }] } },
+        { "type": "Wall", "props": { "height": 2.8, "thickness": 0.2, "position": [-3.5, 0, 0], "rotation": [0, 1.5707963267948966, 0], "width": 6, "openings": [{ "width": 1.3, "height": 1.2, "sill": 1 }] } },
+        { "type": "Wall", "props": { "height": 2.8, "thickness": 0.2, "position": [3.5, 0, 0], "rotation": [0, 1.5707963267948966, 0], "width": 6, "openings": [{ "width": 1.3, "height": 1.2, "sill": 1 }] } },
+        { "type": "Door", "props": { "position": [0, 0, 3], "width": 1, "height": 2.1, "openAngle": -1.1 } },
+        { "type": "Window", "props": { "position": [-3.5, 1, 0], "rotation": [0, 1.5707963267948966, 0], "width": 1.3, "height": 1.2 } },
+        { "type": "Window", "props": { "position": [3.5, 1, 0], "rotation": [0, 1.5707963267948966, 0], "width": 1.3, "height": 1.2 } },
+        { "type": "Roof", "props": { "position": [0, 2.8, 0], "size": [7, 6], "style": "gable" } }
+      ]
+    },
+    {
+      "type": "Group",
+      "props": { "position": [9, 0.42, 70] },
+      "children": [
+        { "type": "Floor", "props": { "position": [0, 0, 0], "size": [6, 6], "thickness": 0.2 } },
+        { "type": "Wall", "props": { "height": 2.6, "thickness": 0.2, "position": [0, 0, -3], "width": 6 } },
+        { "type": "Wall", "props": { "height": 2.6, "thickness": 0.2, "position": [0, 0, 3], "width": 6, "openings": [{ "width": 1, "height": 2.1 }] } },
+        { "type": "Wall", "props": { "height": 2.6, "thickness": 0.2, "position": [-3, 0, 0], "rotation": [0, 1.5707963267948966, 0], "width": 6, "openings": [{ "width": 1.3, "height": 1.2, "sill": 1 }] } },
+        { "type": "Wall", "props": { "height": 2.6, "thickness": 0.2, "position": [3, 0, 0], "rotation": [0, 1.5707963267948966, 0], "width": 6, "openings": [{ "width": 1.3, "height": 1.2, "sill": 1 }] } },
+        { "type": "Door", "props": { "position": [0, 0, 3], "width": 1, "height": 2.1, "openAngle": -1.1 } },
+        { "type": "Window", "props": { "position": [-3, 1, 0], "rotation": [0, 1.5707963267948966, 0], "width": 1.3, "height": 1.2 } },
+        { "type": "Window", "props": { "position": [3, 1, 0], "rotation": [0, 1.5707963267948966, 0], "width": 1.3, "height": 1.2 } },
+        { "type": "Roof", "props": { "position": [0, 2.6, 0], "size": [6, 6], "style": "gable" } }
+      ]
+    },
+    {
+      "type": "Group",
+      "props": { "position": [-16, 0.42, 88] },
+      "children": [
+        { "type": "Floor", "props": { "position": [0, 0, 0], "size": [6, 5], "thickness": 0.2 } },
+        { "type": "Wall", "props": { "height": 2.5, "thickness": 0.2, "position": [0, 0, -2.5], "width": 6 } },
+        { "type": "Wall", "props": { "height": 2.5, "thickness": 0.2, "position": [0, 0, 2.5], "width": 6, "openings": [{ "width": 1, "height": 2.1 }] } },
+        { "type": "Wall", "props": { "height": 2.5, "thickness": 0.2, "position": [-3, 0, 0], "rotation": [0, 1.5707963267948966, 0], "width": 5, "openings": [{ "width": 1.3, "height": 1.2, "sill": 1 }] } },
+        { "type": "Wall", "props": { "height": 2.5, "thickness": 0.2, "position": [3, 0, 0], "rotation": [0, 1.5707963267948966, 0], "width": 5, "openings": [{ "width": 1.3, "height": 1.2, "sill": 1 }] } },
+        { "type": "Door", "props": { "position": [0, 0, 2.5], "width": 1, "height": 2.1, "openAngle": -1.1 } },
+        { "type": "Window", "props": { "position": [-3, 1, 0], "rotation": [0, 1.5707963267948966, 0], "width": 1.3, "height": 1.2 } },
+        { "type": "Window", "props": { "position": [3, 1, 0], "rotation": [0, 1.5707963267948966, 0], "width": 1.3, "height": 1.2 } },
+        { "type": "Roof", "props": { "position": [0, 2.5, 0], "size": [6, 5], "style": "gable" } }
+      ]
+    },
+    {
+      "type": "Group",
+      "props": { "position": [14, 0.42, 88] },
+      "children": [
+        { "type": "Floor", "props": { "position": [0, 0, 0], "size": [7, 6], "thickness": 0.2 } },
+        { "type": "Wall", "props": { "height": 2.8, "thickness": 0.2, "position": [0, 0, -3], "width": 7 } },
+        { "type": "Wall", "props": { "height": 2.8, "thickness": 0.2, "position": [0, 0, 3], "width": 7, "openings": [{ "width": 1, "height": 2.1 }] } },
+        { "type": "Wall", "props": { "height": 2.8, "thickness": 0.2, "position": [-3.5, 0, 0], "rotation": [0, 1.5707963267948966, 0], "width": 6, "openings": [{ "width": 1.3, "height": 1.2, "sill": 1 }] } },
+        { "type": "Wall", "props": { "height": 2.8, "thickness": 0.2, "position": [3.5, 0, 0], "rotation": [0, 1.5707963267948966, 0], "width": 6, "openings": [{ "width": 1.3, "height": 1.2, "sill": 1 }] } },
+        { "type": "Door", "props": { "position": [0, 0, 3], "width": 1, "height": 2.1, "openAngle": -1.1 } },
+        { "type": "Window", "props": { "position": [-3.5, 1, 0], "rotation": [0, 1.5707963267948966, 0], "width": 1.3, "height": 1.2 } },
+        { "type": "Window", "props": { "position": [3.5, 1, 0], "rotation": [0, 1.5707963267948966, 0], "width": 1.3, "height": 1.2 } },
+        { "type": "Roof", "props": { "position": [0, 2.8, 0], "size": [7, 6], "style": "gable" } }
+      ]
+    },
 
     { "type": "Windmill", "props": { "position": [-26, 0.42, 96], "rotation": [0, 0.5, 0], "height": 14, "radius": 3.2, "sailLength": 9, "sailSpeed": 0.3, "seed": 9 } },
     { "type": "Windmill", "props": { "position": [26, 0.42, 44], "rotation": [0, -0.4, 0], "height": 10, "radius": 2.4, "sailLength": 6.5, "sailSpeed": 0.25, "seed": 10 } },
@@ -90,7 +188,21 @@
     { "type": "Lamp", "props": { "position": [-4, 0.42, 56] } },
     { "type": "Lamp", "props": { "position": [4, 0.42, 68] } },
 
-    { "type": "House", "props": { "position": [20, 0.42, 64], "size": [12, 10], "height": 3.2, "roofStyle": "gable", "seed": 31 } },
+    {
+      "type": "Group",
+      "props": { "position": [20, 0.42, 64] },
+      "children": [
+        { "type": "Floor", "props": { "position": [0, 0, 0], "size": [12, 10], "thickness": 0.2 } },
+        { "type": "Wall", "props": { "height": 3.2, "thickness": 0.2, "position": [0, 0, -5], "width": 12 } },
+        { "type": "Wall", "props": { "height": 3.2, "thickness": 0.2, "position": [0, 0, 5], "width": 12, "openings": [{ "width": 1, "height": 2.1 }] } },
+        { "type": "Wall", "props": { "height": 3.2, "thickness": 0.2, "position": [-6, 0, 0], "rotation": [0, 1.5707963267948966, 0], "width": 10, "openings": [{ "width": 1.3, "height": 1.2, "sill": 1 }] } },
+        { "type": "Wall", "props": { "height": 3.2, "thickness": 0.2, "position": [6, 0, 0], "rotation": [0, 1.5707963267948966, 0], "width": 10, "openings": [{ "width": 1.3, "height": 1.2, "sill": 1 }] } },
+        { "type": "Door", "props": { "position": [0, 0, 5], "width": 1, "height": 2.1, "openAngle": -1.1 } },
+        { "type": "Window", "props": { "position": [-6, 1, 0], "rotation": [0, 1.5707963267948966, 0], "width": 1.3, "height": 1.2 } },
+        { "type": "Window", "props": { "position": [6, 1, 0], "rotation": [0, 1.5707963267948966, 0], "width": 1.3, "height": 1.2 } },
+        { "type": "Roof", "props": { "position": [0, 3.2, 0], "size": [12, 10], "style": "gable" } }
+      ]
+    },
     { "type": "Counter", "props": { "position": [20, 0.42, 60], "length": 6 } },
     { "type": "Stool", "props": { "position": [17, 0.42, 61.3] } },
     { "type": "Stool", "props": { "position": [19, 0.42, 61.3] } },
@@ -234,6 +346,39 @@
     { "type": "Trees", "props": { "position": [8, 8, -136], "seed": 69 } },
     { "type": "Trees", "props": { "position": [-14, 10.4, -146], "seed": 70, "segmentLength": 0.9 } },
     { "type": "Trees", "props": { "position": [26, 12.8, -144], "seed": 71 } },
+
+    { "type": "Person", "props": { "skin": "bartender", "gender": "feminine", "position": [22, 0.42, 59.55], "hair": "long", "hairColor": "#2f5b3c", "hat": "bandana", "collider": false, "seed": 101 } },
+    { "type": "Person", "props": { "kind": "sailor", "gender": "masculine", "position": [19, 1.035, 61.3], "rotation": [0, 3.1415927, 0], "pose": "sit", "seed": 102 } },
+    { "type": "Person", "props": { "kind": "villager", "gender": "masculine", "age": "elder", "position": [23, 1.035, 61.3], "rotation": [0, 3.1415927, 0], "pose": "sit", "seed": 103 } },
+    { "type": "Person", "props": { "kind": "farmer", "gender": "masculine", "position": [17, 0.535, 63.2], "hat": "none", "pose": "sit", "seed": 104 } },
+    { "type": "Person", "props": { "kind": "villager", "gender": "feminine", "position": [17, 0.564, 64.8], "rotation": [0, 3.1415927, 0], "pose": "sit", "seed": 105 } },
+    { "type": "Person", "props": { "kind": "merchant", "gender": "feminine", "position": [23, 0.564, 66.2], "hat": "none", "pose": "sit", "seed": 106 } },
+    { "type": "Person", "props": { "kind": "villager", "gender": "masculine", "age": "elder", "position": [2.4, 0.42, 62.2], "rotation": [0, 2.379, 0], "outfit": "coat", "hairColor": "#d9d5cd", "facialHair": "beard", "accessories": ["glasses", "belt"], "seed": 107 } },
+    { "type": "Person", "props": { "kind": "villager", "gender": "feminine", "position": [6.4, 0.42, 61.3], "rotation": [0, 3.1415927, 0], "outfit": "dress", "seed": 108 } },
+    { "type": "Person", "props": { "skin": "atelier", "gender": "feminine", "position": [6.5, 0.42, 59.2], "seed": 109 } },
+    { "type": "Person", "props": { "kind": "villager", "gender": "masculine", "age": "elder", "position": [3.0, 0.535, 52], "rotation": [0, 3.1415927, 0], "pose": "sit", "seed": 110 } },
+    { "type": "Person", "props": { "kind": "villager", "gender": "feminine", "age": "elder", "position": [4.0, 0.564, 52], "rotation": [0, 3.1415927, 0], "pose": "sit", "accessories": ["scarf"], "seed": 111 } },
+    { "type": "Person", "props": { "kind": "villager", "gender": "feminine", "position": [-3.9, 0.564, 60], "pose": "sit", "seed": 112 } },
+    { "type": "Person", "props": { "kind": "villager", "age": "child", "position": [-2.5, 0.42, 47], "rotation": [0, 2.356, 0], "pose": "wave", "seed": 113 } },
+    { "type": "Person", "props": { "kind": "villager", "age": "child", "position": [-1, 0.42, 45.5], "rotation": [0, -0.785, 0], "hat": "straw", "seed": 114 } },
+    { "type": "Person", "props": { "kind": "villager", "age": "child", "position": [-3.8, 0.42, 45.6], "rotation": [0, 1.279, 0], "seed": 115 } },
+    { "type": "Person", "props": { "kind": "traveler", "gender": "masculine", "position": [1.5, 0.42, 78], "rotation": [0, 3.1415927, 0], "seed": 116 } },
+    { "type": "Person", "props": { "kind": "merchant", "gender": "feminine", "position": [-1.3, 1.72, 88], "seed": 117 } },
+    { "type": "Person", "props": { "skin": "festival", "gender": "feminine", "position": [1.4, 1.5, 96], "rotation": [0, 0.3, 0], "seed": 118 } },
+    { "type": "Person", "props": { "skin": "harvest", "gender": "masculine", "position": [-18, 0.42, 22], "rotation": [0, 0.8, 0], "pose": "work", "seed": 119 } },
+    { "type": "Person", "props": { "skin": "harvest", "gender": "feminine", "position": [-11, 0.42, 16], "rotation": [0, -2.2, 0], "pose": "work", "seed": 120 } },
+    { "type": "Person", "props": { "kind": "farmer", "gender": "masculine", "position": [19, 0.42, 19], "rotation": [0, 2.6, 0], "pose": "work", "seed": 121 } },
+    { "type": "Person", "props": { "skin": "atelier", "gender": "masculine", "position": [-22.6, 2.47, 93.2], "rotation": [0, -0.882, 0], "seed": 122 } },
+    { "type": "Person", "props": { "kind": "merchant", "gender": "masculine", "position": [3.2, 1.85, 115.4], "rotation": [0, 2.622, 0], "pose": "work", "seed": 123 } },
+    { "type": "Person", "props": { "kind": "sailor", "gender": "masculine", "position": [-8, 1.97, 114.1], "rotation": [0, 3.1415927, 0], "pose": "work", "seed": 124 } },
+    { "type": "Person", "props": { "skin": "voyage", "gender": "masculine", "position": [1.3, 1.0, 146], "rotation": [0, -1.5707963, 0], "seed": 125 } },
+    { "type": "Person", "props": { "kind": "sailor", "gender": "masculine", "age": "elder", "position": [-1.3, 1.0, 157.5], "hat": "straw", "seed": 126 } },
+    { "type": "Person", "props": { "kind": "villager", "age": "child", "position": [-2.6, 1.34, 131], "pose": "wave", "seed": 127 } },
+    { "type": "Person", "props": { "kind": "sailor", "gender": "feminine", "position": [-16.6, 1.67, 123.2], "rotation": [0, -2.279, 0], "seed": 128 } },
+    { "type": "Person", "props": { "kind": "sailor", "gender": "masculine", "position": [-19.5, 1.75, 121.2], "rotation": [0, 1.081, 0], "pose": "lean", "seed": 129 } },
+    { "type": "Person", "props": { "gender": "feminine", "position": [16.8, 23.29, -205.2], "rotation": [0, -2.356, 0], "build": "stocky", "height": 2.3, "outfit": "vest", "hat": "bandana", "hair": "short", "hairColor": "#c8562a", "accessories": ["belt"], "topColor": "#6b7a4a", "seed": 130 } },
+    { "type": "Person", "props": { "gender": "masculine", "position": [13, 23.29, -205.6], "rotation": [0, 2.182, 0], "build": "slim", "outfit": "vest", "hat": "cap", "accessories": ["belt"], "seed": 131 } },
+    { "type": "Person", "props": { "gender": "masculine", "position": [13.6, 23.29, -209.2], "rotation": [0, 0.567, 0], "build": "stocky", "outfit": "vest", "hat": "bandana", "pose": "lean", "seed": 132 } },
 
     {
       "type": "Birds",
