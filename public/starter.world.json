@@ -73,7 +73,7 @@
     },
     { "type": "Crate", "props": { "position": [9, 0.02, 9], "size": 0.8, "seed": 17 } },
     { "type": "Barrel", "props": { "position": [9.9, 0.02, 9.2], "radius": 0.45, "height": 1 } },
-    { "type": "Campfire", "props": { "position": [6, 0.02, 24], "radius": 0.8, "seed": 19 } },
+    { "type": "Campfire", "anchor": "ground", "props": { "position": [6, 0, 24], "radius": 0.8, "seed": 19 } },
 
     {
       "type": "Trees",

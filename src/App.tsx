@@ -4,7 +4,8 @@ import { Footer } from './Footer'
 import { InfoPanel } from './InfoPanel'
 import { islandInfo } from './islandInfo'
 import { clearPrompt, clearVoyage, getPrompt, getVoyage, requestVoyage, subscribe } from './voyage/store'
-import { parseWorld, type WorldData, type WorldNode, WorldEditor, WorldRenderer } from '@runek/core'
+import { parseWorld, type WorldData, type WorldNode, WorldRenderer } from '@runek/core'
+import { WorldEditor } from '@runek/core/editor'
 
 const START_WORLD = '/dawn-island.world.json'
 // Worlds where the player is at the helm (sail controls), not on foot.

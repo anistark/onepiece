@@ -3,7 +3,7 @@
 
 # Every renderable component pulled from the Runek registry. `@runek/core` is an
 # npm dependency (package.json), not vendored — components import it directly.
-components := "player terrain level room house hut wall floor roof door window staircase stool table tent chair counter clock compass sign signpost lamp rug shelf bookshelf lake ocean shore sailboat fountain rocks cliff sky clouds grass trees bush flowers hedge lightrig fence flag bridge dock arch pillar well windmill path road bench bed crate barrel plant campfire birds person"
+components := "player terrain level room house hut wall floor roof door window staircase stool table tent chair counter clock compass sign signpost lamp rug shelf bookshelf lake ocean shore sailboat fountain rocks cliff sky clouds grass trees bush flowers hedge lightrig fence flag bridge dock arch pillar well windmill path road bench bed crate barrel plant campfire tikitorch birds person palm tableware chandelier book"
 
 # List available recipes
 default:
