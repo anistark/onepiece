@@ -3,9 +3,9 @@
 // the pirate-port dressing; generic enough to be an upstream Runek candidate once the
 // design settles. Decorative: no collider.
 import { useFrame } from '@react-three/fiber'
-import { useWorld, type WorldComponentProps } from '@runek/core'
+import { Dynamic, useLight, useMaterials, useWorld, type WorldComponentProps } from '@runek/core'
 import { useRef } from 'react'
-import type { Group, PointLight } from 'three'
+import type { Group } from 'three'
 
 export interface TorchProps extends WorldComponentProps {
   /** Stake height to the flame head, in units. */
@@ -27,10 +27,16 @@ export function Torch({
   intensity = 6,
 }: TorchProps) {
   const { unit, palette } = useWorld()
-  const wood = poleColor ?? palette.wood
+  const m = useMaterials({
+    stake: { color: poleColor ?? palette.wood, roughness: 0.9 },
+    head: { color: '#3a2c1c', roughness: 1 },
+    flame: { kind: 'basic', color: flameColor, transparent: true, opacity: 0.85, toneMapped: false },
+    flameCore: { kind: 'basic', color: '#ffd84d', transparent: true, opacity: 0.9, toneMapped: false },
+  })
   const H = height * unit
   const flameRef = useRef<Group>(null)
-  const lightRef = useRef<PointLight>(null)
+  // The glow borrows a light from the world's pool instead of mounting its own.
+  const glow = useLight({ color: '#ff9a3c', intensity, distance: 9 * unit, decay: 2 })
   const phase = (seed % 17) * 0.7
 
   useFrame(({ clock }) => {
@@ -40,41 +46,32 @@ export function Torch({
       flameRef.current.scale.y = 1 + n * 0.22
       flameRef.current.position.x = n * 0.015 * unit
     }
-    if (lightRef.current) lightRef.current.intensity = intensity * (1 + n * 0.3)
+    glow.intensity = intensity * (1 + n * 0.3)
   })
 
   return (
     <group position={position} rotation={rotation}>
       {/* stake */}
-      <mesh position={[0, H / 2, 0]} castShadow>
+      <mesh material={m.stake} position={[0, H / 2, 0]} castShadow>
         <cylinderGeometry args={[0.045 * unit, 0.06 * unit, H, 7]} />
-        <meshStandardMaterial color={wood} roughness={0.9} />
       </mesh>
       {/* wrapped head */}
-      <mesh position={[0, H, 0]} castShadow>
+      <mesh material={m.head} position={[0, H, 0]} castShadow>
         <cylinderGeometry args={[0.1 * unit, 0.08 * unit, 0.24 * unit, 8]} />
-        <meshStandardMaterial color="#3a2c1c" roughness={1} />
       </mesh>
 
-      <group ref={flameRef} position={[0, H + 0.12 * unit, 0]}>
-        <mesh position={[0, 0.2 * unit, 0]}>
-          <coneGeometry args={[0.12 * unit, 0.44 * unit, 8]} />
-          <meshBasicMaterial color={flameColor} transparent opacity={0.85} toneMapped={false} />
-        </mesh>
-        <mesh position={[0, 0.16 * unit, 0]}>
-          <coneGeometry args={[0.065 * unit, 0.3 * unit, 8]} />
-          <meshBasicMaterial color="#ffd84d" transparent opacity={0.9} toneMapped={false} />
-        </mesh>
-      </group>
+      <Dynamic>
+        <group ref={flameRef} position={[0, H + 0.12 * unit, 0]}>
+          <mesh material={m.flame} position={[0, 0.2 * unit, 0]}>
+            <coneGeometry args={[0.12 * unit, 0.44 * unit, 8]} />
+          </mesh>
+          <mesh material={m.flameCore} position={[0, 0.16 * unit, 0]}>
+            <coneGeometry args={[0.065 * unit, 0.3 * unit, 8]} />
+          </mesh>
+        </group>
+      </Dynamic>
 
-      <pointLight
-        ref={lightRef}
-        position={[0, H + 0.3 * unit, 0]}
-        color="#ff9a3c"
-        intensity={intensity}
-        distance={9 * unit}
-        decay={2}
-      />
+      <object3D ref={glow.ref} position={[0, H + 0.3 * unit, 0]} />
     </group>
   )
 }
