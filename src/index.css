@@ -245,6 +245,10 @@ body,
   animation: action-rise 0.18s ease-out;
 }
 
+.action-prompt.board {
+  bottom: 8.25rem;
+}
+
 .action-prompt:hover:not(:disabled) {
   background: #38b2cc;
 }

@@ -51,6 +51,7 @@ import { Roof } from './runek/Roof'
 import { Rug } from './runek/Rug'
 import { Sailboat } from './runek/Sailboat'
 import { Shelf } from './runek/Shelf'
+import { Ship } from './runek/Ship'
 import { Shore } from './runek/Shore'
 import { Sign } from './runek/Sign'
 import { Signpost } from './runek/Signpost'
@@ -67,7 +68,7 @@ import { Wall } from './runek/Wall'
 import { Well } from './runek/Well'
 import { Windmill } from './runek/Windmill'
 import { Window } from './runek/Window'
-// App-owned traversal glue (not vendored): the steerable boat and the port travel zones.
+// App-owned traversal glue (not vendored): the two vessels at sea and the port travel zones.
 // One Piece travels by boarding boats and landing at ports — no portals. (The Signpost and
 // Sailboat are generic Runek components, vendored above.)
 import { Helm } from './voyage/Helm'
@@ -76,7 +77,9 @@ import { TravelZone } from './voyage/TravelZone'
 import { StrawHatFigure } from './StrawHatFigure'
 // App-owned world set pieces (not vendored): the skull-island landmark stays here (its
 // identity is this app's, not a generic primitive); the Torch is an upstream candidate
-// once its design settles.
+// once its design settles. GoingMerry dresses the generic vendored Ship, and that dressing
+// stays here for the same reason.
+import { GoingMerry } from './GoingMerry'
 import { SkullRock } from './SkullRock'
 import { Torch } from './Torch'
 
@@ -106,6 +109,7 @@ export const registry: ComponentRegistry = {
   Floor,
   Flowers,
   Fountain,
+  GoingMerry,
   Grass,
   Hedge,
   Helm,
@@ -131,6 +135,7 @@ export const registry: ComponentRegistry = {
   Rug,
   Sailboat,
   Shelf,
+  Ship,
   Shore,
   Sign,
   Signpost,

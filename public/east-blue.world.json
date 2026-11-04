@@ -2,7 +2,7 @@
   "version": 1,
   "meta": {
     "title": "East Blue",
-    "description": "The open East Blue — a procedural sea to the horizon, built entirely from Runek. A One Piece fan homage. Take the helm of a small sailboat (WASD/arrows to steer): south lies the port at Foosha Village on Dawn Island, north the anchorage under the grinning crag of Skull Island. Bring the boat alongside a port and go ashore.",
+    "description": "The open East Blue — a procedural sea to the horizon, built entirely from Runek. A One Piece fan homage. Take the helm of a small sailboat (WASD to steer): south lies the port at Foosha Village on Dawn Island, north the anchorage under the grinning crag of Skull Island. Off the Foosha approach a little caravel rides at anchor, a ram's head at her prow and a straw-hat skull on her sail. Come alongside to board her: she's faster than the boat, but slow to get under way and slower to stop. Bring your vessel into a port and go ashore.",
     "authors": [{ "name": "Kumar Anirudha", "url": "https://github.com/anistark" }],
     "license": "CC-BY-4.0",
     "source": {
@@ -66,7 +66,13 @@
 
     {
       "type": "Helm",
-      "props": { "position": [0, 0, 0], "rotation": [0, 3.141592653589793, 0], "speed": 14, "length": 6, "sail": true }
+      "props": {
+        "position": [0, 0, 0],
+        "rotation": [0, 3.141592653589793, 0],
+        "shipPosition": [-36, 0, -140],
+        "shipRotation": [0, 0.7, 0],
+        "hazards": [[26, 225, 10], [-4, -156, 0.5], [-4, 156, 0.5]]
+      }
     },
     {
       "type": "Signpost",

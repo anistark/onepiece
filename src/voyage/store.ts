@@ -3,8 +3,9 @@
 // `WorldRenderer` owns its own `<Canvas>`, which React renders with a separate reconciler — so
 // React context does not reach `App.tsx` from an in-world component. A plain module singleton is
 // shared across both React roots, so an in-world `TravelZone` can publish here and `App.tsx`
-// (subscribed via `useSyncExternalStore`) hears it. It carries two things: the pending voyage
-// (a world swap in flight) and the current contextual action prompt (board a boat / go ashore).
+// (subscribed via `useSyncExternalStore`) hears it. It carries the pending voyage (a world swap
+// in flight), the current contextual action prompt (board a boat / go ashore), the offer to
+// change vessels at sea, and where the fleet was left while you're ashore.
 
 type Listener = () => void
 
@@ -83,4 +84,61 @@ export function clearPrompt(to?: string) {
 /** The current contextual action, or `null`. */
 export function getPrompt(): Prompt | null {
   return prompt
+}
+
+// --- transfer: changing vessels at sea --------------------------------------
+
+let transfer: string | null = null
+let transferRequested = false
+
+/** `Helm` publishes the caption while the two vessels are alongside, `null` once they aren't. */
+export function setTransfer(label: string | null) {
+  if (transfer === label) return
+  transfer = label
+  emit()
+}
+
+/** The offered change of vessel, e.g. "Board the ship", or `null`. */
+export function getTransfer(): string | null {
+  return transfer
+}
+
+/** The player took the offer; `Helm` picks it up on its next frame. */
+export function requestTransfer() {
+  if (transfer) transferRequested = true
+}
+
+/** Read and clear a pending request. */
+export function takeTransfer(): boolean {
+  const requested = transferRequested
+  transferRequested = false
+  return requested
+}
+
+// --- fleet: where the vessels were left ---------------------------------------
+
+export type VesselKey = 'boat' | 'ship'
+
+export interface Pose {
+  x: number
+  z: number
+  yaw: number
+}
+
+export interface Fleet {
+  active: VesselKey
+  boat: Pose
+  ship: Pose
+}
+
+let fleet: Fleet | null = null
+
+/** Remember the vessels when the sea unmounts, so a port visit doesn't reset them. */
+export function saveFleet(next: Fleet) {
+  fleet = next
+}
+
+/** The fleet as it was left, or `null` before the first voyage. */
+export function getFleet(): Fleet | null {
+  return fleet
 }
