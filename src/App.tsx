@@ -6,9 +6,11 @@ import { islandInfo } from './islandInfo'
 import {
   clearPrompt,
   clearVoyage,
+  getBridge,
   getPrompt,
   getTransfer,
   getVoyage,
+  requestHelm,
   requestTransfer,
   requestVoyage,
   subscribe,
@@ -45,6 +47,7 @@ export function App() {
   const pending = useSyncExternalStore(subscribe, getVoyage)
   const prompt = useSyncExternalStore(subscribe, getPrompt)
   const transfer = useSyncExternalStore(subscribe, getTransfer)
+  const bridge = useSyncExternalStore(subscribe, getBridge)
 
   // On foot you act near a boat ('board'); at the helm you act at a port ('ashore').
   const actionable =
@@ -52,6 +55,7 @@ export function App() {
   const canAct = actionable && !editing && !showInfo && !fading
   // Changing vessels has its own key: you can be at a port and alongside at the same time.
   const canBoard = sailMode && transfer != null && !editing && !showInfo && !fading
+  const canHelm = sailMode && bridge?.helm != null && !editing && !showInfo && !fading
 
   useEffect(() => {
     if (!pending) return
@@ -86,16 +90,17 @@ export function App() {
     }
   }, [worldFile])
 
-  // Press E to take the current action (board / go ashore) and B to change vessels at sea,
-  // mirroring the on-screen buttons.
+  // Press E to take the current action (board / go ashore), B to change vessels at sea and H to
+  // take or let go of the wheel, mirroring the on-screen buttons.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.code === 'KeyE' && canAct && prompt) requestVoyage(prompt.to)
       if (e.code === 'KeyB' && canBoard) requestTransfer()
+      if (e.code === 'KeyH' && canHelm) requestHelm()
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [canAct, canBoard, prompt])
+  }, [canAct, canBoard, canHelm, prompt])
 
   const renderWorld = useMemo<WorldData | null>(
     () => world && { ...world, nodes: [...world.nodes, COMPASS] },
@@ -141,14 +146,34 @@ export function App() {
       )}
 
       {canBoard && (
-        <button type="button" className="action-prompt board" onClick={requestTransfer}>
+        <button
+          type="button"
+          className={`action-prompt board${canHelm ? ' stacked' : ''}`}
+          onClick={requestTransfer}
+        >
           ⛵ {transfer} <kbd>B</kbd>
+        </button>
+      )}
+      {canHelm && (
+        <button type="button" className="action-prompt board" onClick={requestHelm}>
+          ☸ {bridge?.helm} <kbd>H</kbd>
         </button>
       )}
 
       {!editing && !showInfo && (
         <p className="hint">
-          {sailMode ? (
+          {bridge?.station === 'wheel' ? (
+            <>
+              <b>A D</b> turn the wheel · <b>W S</b> trim the sails ·{' '}
+              {bridge.sail < 0 ? 'backing' : 'sails'} <b>{Math.abs(bridge.sail)}%</b> ·{' '}
+              <b>←→↑↓</b> look
+            </>
+          ) : bridge?.station === 'deck' ? (
+            <>
+              <b>WASD</b> walk · <b>←→</b> turn · <b>↑↓</b> look · <b>Shift</b> run ·{' '}
+              <b>Space</b> jump · the wheel is on the quarterdeck
+            </>
+          ) : sailMode ? (
             <>
               <b>WASD</b> to steer · come alongside to <b>board</b> · sail to a port and{' '}
               <b>go ashore</b>

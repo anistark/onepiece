@@ -3,9 +3,10 @@
 // skull, a short aft mast and a crow's nest. Like SkullRock this stays in this repo (decisions
 // #3 and #5): `Ship` upstream is IP-neutral and the shaping here is evocative, not accurate.
 // The hull is left to `Ship`; this file only adds what its props can't. Bow at local +Z, origin
-// on the waterline at midships, same as `Ship`. `Helm` sails it; with `collider={false}` it can
-// ride a moving parent, because the fixed bodies `Ship` keeps (stairs, flag) sleep, so rapier
-// leaves their meshes to follow the parent while their colliders stay where they mounted.
+// on the waterline at midships, same as `Ship`. `Helm` sails it. It can ride a moving parent
+// because `Ship`'s bodies are all fixed: their meshes follow the parent while their colliders stay
+// where they mounted, which is what `useDeckWalker` walks on.
+import { CylinderCollider, RigidBody } from '@react-three/rapier'
 import { useMaterials, useWorld } from '@runek/core'
 import { useEffect, useMemo } from 'react'
 import {
@@ -314,6 +315,7 @@ export function GoingMerry({
   gangway = 'none',
   furnish = false,
   lanterns = false,
+  collider = true,
   hullColor = '#d4a866',
   bandColor = '#f2e8d2',
   deckColor = '#c49a63',
@@ -342,7 +344,8 @@ export function GoingMerry({
     const shape = shipShape(length, beam)
     const lay = shipLayout(shape)
     const mast = rigLayout(lay, 1).masts[0]
-    return { main: mast, aftZ: lay.masts.mizzen, stem: bowZ(shape, LEVEL.fore) }
+    // Aft of where `Ship` puts the wheel with one mast, leaving the helmsman room to stand.
+    return { main: mast, aftZ: lay.zQ - 5.6, stem: bowZ(shape, LEVEL.fore) }
   }, [length, beam])
 
   const { cloth, emblem } = useMemo(() => {
@@ -387,6 +390,7 @@ export function GoingMerry({
         gangway={gangway}
         furnish={furnish}
         lanterns={lanterns}
+        collider={collider}
         hullColor={hullColor}
         bandColor={bandColor}
         deckColor={deckColor}
@@ -408,6 +412,11 @@ export function GoingMerry({
           <torusGeometry args={[1, 0.07, 6, 18]} />
         </mesh>
         <AftMast z={aftZ} spar={m.spar} sail={m.sail} />
+        {collider && (
+          <RigidBody type="fixed" colliders={false}>
+            <CylinderCollider args={[3, 0.3]} position={[0, LEVEL.quarter + 3, aftZ]} />
+          </RigidBody>
+        )}
         <RamHead
           position={[0, LEVEL.fore - 0.8, stem + 1.5]}
           fleece={m.fleece}

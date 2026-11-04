@@ -249,6 +249,10 @@ body,
   bottom: 8.25rem;
 }
 
+.action-prompt.board.stacked {
+  bottom: 11.25rem;
+}
+
 .action-prompt:hover:not(:disabled) {
   background: #38b2cc;
 }

@@ -10,7 +10,7 @@
 
 import { useKeyboardControls } from '@react-three/drei'
 import { useFrame } from '@react-three/fiber'
-import { useRef } from 'react'
+import { type RefObject, useRef } from 'react'
 import type { Group } from 'three'
 
 export interface StrawHatFigureProps {
@@ -26,6 +26,8 @@ export interface StrawHatFigureProps {
   skinColor?: string
   /** Hair color. */
   hairColor?: string
+  /** Stand still whatever the keys say, while it's true: at a wheel, say, where they steer. */
+  still?: RefObject<boolean>
 }
 
 // Limb pivots (hips/shoulders), so a leg/arm swings from its joint rather than its center.
@@ -49,6 +51,7 @@ export function StrawHatFigure({
   bandColor = '#c22a20',
   skinColor = '#e8b98c',
   hairColor = '#1c1c1c',
+  still,
 }: StrawHatFigureProps) {
   const root = useRef<Group>(null)
   const legL = useRef<Group>(null)
@@ -68,7 +71,8 @@ export function StrawHatFigure({
     const k = 1 - Math.exp(-RESPONSE * delta)
 
     const keys = getKeys()
-    const wantsMove = keys.forward || keys.backward || keys.leftward || keys.rightward
+    const wantsMove =
+      !still?.current && (keys.forward || keys.backward || keys.leftward || keys.rightward)
     moving.current += ((wantsMove ? 1 : 0) - moving.current) * k
     running.current += ((wantsMove && keys.run ? 1 : 0) - running.current) * k
 
