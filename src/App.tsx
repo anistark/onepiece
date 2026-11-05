@@ -6,13 +6,13 @@ import { islandInfo } from './islandInfo'
 import {
   clearPrompt,
   clearVoyage,
+  followPrompt,
   getBridge,
   getPrompt,
   getTransfer,
   getVoyage,
   requestHelm,
   requestTransfer,
-  requestVoyage,
   subscribe,
 } from './voyage/store'
 import { parseWorld, type WorldData, type WorldNode, WorldRenderer } from '@runek/core'
@@ -94,7 +94,7 @@ export function App() {
   // take or let go of the wheel, mirroring the on-screen buttons.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.code === 'KeyE' && canAct && prompt) requestVoyage(prompt.to)
+      if (e.code === 'KeyE' && canAct && prompt) followPrompt(prompt)
       if (e.code === 'KeyB' && canBoard) requestTransfer()
       if (e.code === 'KeyH' && canHelm) requestHelm()
     }
@@ -110,7 +110,7 @@ export function App() {
   if (!world || !renderWorld) return null
 
   const act = () => {
-    if (canAct && prompt) requestVoyage(prompt.to)
+    if (canAct && prompt) followPrompt(prompt)
   }
 
   return (
@@ -171,7 +171,12 @@ export function App() {
           ) : bridge?.station === 'deck' ? (
             <>
               <b>WASD</b> walk · <b>←→</b> turn · <b>↑↓</b> look · <b>Shift</b> run ·{' '}
-              <b>Space</b> jump · the wheel is on the quarterdeck
+              <b>Space</b> jump, or climb a ledge · the wheel is on the quarterdeck
+            </>
+          ) : bridge?.station === 'water' ? (
+            <>
+              <b>WASD</b> swim · <b>←→</b> turn · <b>↑↓</b> look · <b>Shift</b> faster · reach a
+              vessel to <b>board</b>
             </>
           ) : sailMode ? (
             <>

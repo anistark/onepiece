@@ -6,16 +6,19 @@
 // on the waterline at midships, same as `Ship`. `Helm` sails it. It can ride a moving parent
 // because `Ship`'s bodies are all fixed: their meshes follow the parent while their colliders stay
 // where they mounted, which is what `useDeckWalker` walks on.
-import { CylinderCollider, RigidBody } from '@react-three/rapier'
+import { BallCollider, CuboidCollider, CylinderCollider, RigidBody } from '@react-three/rapier'
 import { useMaterials, useWorld } from '@runek/core'
-import { useEffect, useMemo } from 'react'
+import { useEffect, useMemo, useRef } from 'react'
 import {
   BufferAttribute,
   BufferGeometry,
   CatmullRomCurve3,
   Color,
   DoubleSide,
+  type Group,
+  type LineSegments,
   type Material,
+  type Mesh,
   TubeGeometry,
   Vector3,
 } from 'three'
@@ -37,6 +40,31 @@ export type GoingMerryProps = Omit<ShipProps, 'masts' | 'sails'> & {
 }
 
 type V3 = [number, number, number]
+
+/** Where the ram's head sits: its crown level with the forecastle, one step down from the rail. */
+const RAM_Y = LEVEL.fore - 1.8
+
+/** `Ship` always runs out a bowsprit, and a caravel with a ram at her prow has none: it would
+ *  spear the head and hide anyone standing on it. So it's hidden here, and the stays that led
+ *  out along it are brought back to the stem head. */
+function dropBowsprit(ship: Group, stem: number) {
+  ship.traverse((o) => {
+    const shape = (o as Mesh).geometry as
+      | (BufferGeometry & { parameters?: { radiusTop?: number; radiusBottom?: number } })
+      | undefined
+    if (shape?.parameters?.radiusBottom === 0.24 && shape.parameters.radiusTop === 0.1) {
+      o.visible = false
+    }
+    if (!(o as LineSegments).isLineSegments || !shape) return
+    const p = shape.attributes.position
+    for (let i = 0; i < p.count; i++) {
+      if (Math.abs(p.getX(i)) < 0.01 && p.getZ(i) > stem - 3) {
+        p.setXYZ(i, 0, LEVEL.fore + 1.05, stem)
+      }
+    }
+    p.needsUpdate = true
+  })
+}
 
 /** The mainsail's outline: from its head yard down to a foot clear of the deck. */
 interface SailCut {
@@ -348,6 +376,11 @@ export function GoingMerry({
     return { main: mast, aftZ: lay.zQ - 5.6, stem: bowZ(shape, LEVEL.fore) }
   }, [length, beam])
 
+  const root = useRef<Group>(null)
+  useEffect(() => {
+    if (root.current) dropBowsprit(root.current, stem)
+  }, [stem])
+
   const { cloth, emblem } = useMemo(() => {
     const [course, top] = main.yards
     const cut: SailCut = {
@@ -379,7 +412,7 @@ export function GoingMerry({
   )
 
   return (
-    <group position={position} rotation={rotation}>
+    <group ref={root} position={position} rotation={rotation}>
       <Ship
         seed={seed}
         length={length}
@@ -415,10 +448,16 @@ export function GoingMerry({
         {collider && (
           <RigidBody type="fixed" colliders={false}>
             <CylinderCollider args={[3, 0.3]} position={[0, LEVEL.quarter + 3, aftZ]} />
+            {/* The ram: a round head with a flat crown to stand on, in reach from the rail. */}
+            <BallCollider args={[1.35]} position={[0, RAM_Y, stem + 1.5]} />
+            <CuboidCollider
+              args={[0.8, 0.08, 1]}
+              position={[0, LEVEL.fore + 0.02, stem + 1.05]}
+            />
           </RigidBody>
         )}
         <RamHead
-          position={[0, LEVEL.fore - 0.8, stem + 1.5]}
+          position={[0, RAM_Y, stem + 1.5]}
           fleece={m.fleece}
           face={m.face}
           horn={m.horn}

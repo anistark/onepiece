@@ -2,6 +2,7 @@ import type { WorldComponentProps } from '@runek/core'
 import { useState } from 'react'
 import { GoingMerry } from '../GoingMerry'
 import { getFleet } from './store'
+import { TravelZone } from './TravelZone'
 
 export interface OffingProps extends WorldComponentProps {
   /** Where she lies until she's first sailed, as `[x, z, yaw]` in the East Blue's frame: the same
@@ -15,11 +16,16 @@ export interface OffingProps extends WorldComponentProps {
   zRange: [number, number]
 }
 
+/** Round her hull and down to the seabed, since on an island you wade along the bottom. */
+const BOARDING_ZONE: [number, number, number] = [22, 18, 42]
+const SEABED = -12
+
 /**
  * The ship as seen from an island. Each island is its own world, so she has to be shown in it:
  * this reads where she was left in the East Blue and puts her in the same spot offshore, a sail
  * on the horizon if she's far off and right there in the bay if you've just stepped ashore from
- * her. She's scenery here, with no colliders: you board her from the sea.
+ * her. She has no colliders here; reach her through the water and a zone round her hull offers
+ * to board her, which carries you to her deck at sea.
  */
 export function Offing({ anchor, offset, zRange }: OffingProps) {
   const [at] = useState(() => {
@@ -27,5 +33,18 @@ export function Offing({ anchor, offset, zRange }: OffingProps) {
     const [x, z, yaw] = ship ? [ship.x, ship.z, ship.yaw] : anchor
     return { x: x + offset[0], z: Math.min(zRange[1], Math.max(zRange[0], z + offset[1])), yaw }
   })
-  return <GoingMerry collider={false} position={[at.x, 0, at.z]} rotation={[0, at.yaw, 0]} />
+  return (
+    <>
+      <GoingMerry collider={false} position={[at.x, 0, at.z]} rotation={[0, at.yaw, 0]} />
+      <TravelZone
+        to="/east-blue.world.json"
+        label="Board the ship"
+        kind="board"
+        aboard
+        position={[at.x, SEABED, at.z]}
+        rotation={[0, at.yaw, 0]}
+        size={BOARDING_ZONE}
+      />
+    </>
+  )
 }

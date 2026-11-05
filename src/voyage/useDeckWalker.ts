@@ -26,6 +26,15 @@ const DRAG = 0.005
 const PITCH: [number, number] = [-1.2, 0.8]
 const EYE = 0.55
 const LENS = 0.22
+// Climbing: the shortest ledge worth pulling up onto, and the tallest. Her decks are 2.2 apart, so
+// a limit under that can't reach up through one.
+const CLIMB_MIN = 0.45
+const CLIMB_MAX = 2
+const CLIMB_TIME = 0.55
+const CLIMB_REACH = [0.35, 0.6, 0.95, 1.3]
+/** Below this she's not under you any more: you've gone over the side. */
+const WATERLINE = 0.3
+const STILL = { x: 0, y: 0, z: 0, w: 1 }
 
 type Keys = Record<string, boolean>
 
@@ -46,10 +55,11 @@ const angle = (a: number) => Math.atan2(Math.sin(a), Math.cos(a))
 /**
  * Someone on foot aboard: a kinematic capsule on rapier's character controller, so stairs, sills
  * and walls all behave, with the same keys as the islands (WASD move, arrows or a drag to look,
- * Shift run, Space jump). The camera boom shortens against whatever's behind you, which matters
- * below decks, where a third-person camera would otherwise sit inside a bulkhead.
+ * Shift run, Space jump). Space at a ledge climbs it instead, up rails, cannons and the wheel
+ * housing, and out onto the ram's head. The camera boom shortens against whatever's behind you,
+ * which matters below decks, where a third-person camera would otherwise sit inside a bulkhead.
  */
-export function useDeckWalker(start: V3, overboard: V3) {
+export function useDeckWalker(start: V3) {
   const { world, rapier } = useRapier()
   const canvas = useThree((s) => s.gl.domElement)
   const body = useRef<RapierRigidBody>(null)
@@ -66,6 +76,9 @@ export function useDeckWalker(start: V3, overboard: V3) {
   })
   const controller = useRef<ReturnType<typeof world.createCharacterController>>(null)
   const lens = useRef(new rapier.Ball(LENS))
+  const room = useRef(new rapier.Capsule(CAPSULE[0], CAPSULE[1] - 0.04))
+  const climb = useRef<{ from: V3; to: V3; t: number } | null>(null)
+  const jumping = useRef(false)
 
   useEffect(() => {
     const c = world.createCharacterController(0.02)
@@ -123,12 +136,74 @@ export function useDeckWalker(start: V3, overboard: V3) {
     s.pitch = Math.min(PITCH[1], Math.max(PITCH[0], s.pitch + tilt))
   }
 
+  /** The top of something climbable just ahead, and a clear spot to stand on it, if there is
+   *  one. Felt for from above, so it finds rails and ledges rather than walls. */
+  const ledge = (dx: number, dz: number): V3 | null => {
+    const s = state.current
+    const feet = s.y - STANDING
+    const drop = CLIMB_MAX + 0.3
+    for (const reach of CLIMB_REACH) {
+      const x = s.x + dx * reach
+      const z = s.z + dz * reach
+      const hit = world.castShape(
+        { x: x + DECK_SPACE[0], y: feet + drop + DECK_SPACE[1], z: z + DECK_SPACE[2] },
+        STILL,
+        { x: 0, y: -1, z: 0 },
+        lens.current,
+        0,
+        drop,
+        true,
+        rapier.QueryFilterFlags.EXCLUDE_SENSORS,
+        undefined,
+        undefined,
+        body.current ?? undefined,
+      )
+      if (!hit || hit.time_of_impact < 0.02) continue
+      const top = feet + drop - hit.time_of_impact - LENS
+      if (top - feet < CLIMB_MIN || top - feet > CLIMB_MAX) continue
+      const y = top + STANDING + 0.03
+      const blocked = world.intersectionWithShape(
+        { x: x + DECK_SPACE[0], y: y + DECK_SPACE[1], z: z + DECK_SPACE[2] },
+        STILL,
+        room.current,
+        rapier.QueryFilterFlags.EXCLUDE_SENSORS,
+        undefined,
+        undefined,
+        body.current ?? undefined,
+      )
+      if (!blocked) return [x, y, z]
+    }
+    return null
+  }
+
+  /** Move for one frame. True once they've gone over the side and reached the water. */
   const walk = (keys: Keys, delta: number) => {
     const s = state.current
     const c = controller.current
     const collider = capsule.current
     const rb = body.current
-    if (!c || !collider || !rb) return
+    if (!c || !collider || !rb) return false
+
+    const up = climb.current
+    if (up) {
+      // Hands first: up the face, then over the top.
+      up.t = Math.min(1, up.t + delta / CLIMB_TIME)
+      const rise = Math.min(1, up.t / 0.7)
+      const over = Math.max(0, (up.t - 0.55) / 0.45)
+      s.x = up.from[0] + (up.to[0] - up.from[0]) * over
+      s.y = up.from[1] + (up.to[1] - up.from[1]) * rise
+      s.z = up.from[2] + (up.to[2] - up.from[2]) * over
+      rb.setNextKinematicTranslation({
+        x: s.x + DECK_SPACE[0],
+        y: s.y + DECK_SPACE[1],
+        z: s.z + DECK_SPACE[2],
+      })
+      if (up.t >= 1) {
+        climb.current = null
+        s.fall = 0
+      }
+      return false
+    }
 
     // Along the view: forward is (sin yaw, cos yaw), and left of that is (cos yaw, -sin yaw).
     const ahead = (keys.forward ? 1 : 0) - (keys.backward ? 1 : 0)
@@ -145,7 +220,19 @@ export function useDeckWalker(start: V3, overboard: V3) {
       s.facing += angle(Math.atan2(mx, mz) - s.facing) * Math.min(1, delta * 12)
     }
 
-    if (keys.jump && s.grounded) s.fall = JUMP
+    const pressed = keys.jump && !jumping.current
+    jumping.current = !!keys.jump
+    if (pressed && s.grounded) {
+      // Facing has already turned toward the way they're moving.
+      const dx = Math.sin(s.facing)
+      const dz = Math.cos(s.facing)
+      const spot = ledge(dx, dz)
+      if (spot) {
+        climb.current = { from: [s.x, s.y, s.z], to: spot, t: 0 }
+        return false
+      }
+      s.fall = JUMP
+    }
     s.fall -= GRAVITY * delta
 
     c.computeColliderMovement(
@@ -160,16 +247,12 @@ export function useDeckWalker(start: V3, overboard: V3) {
     s.grounded = c.computedGrounded()
     if (s.grounded && s.fall < 0) s.fall = 0
 
-    // Over the rail there's no sea out here to land in, so haul them back aboard.
-    if (s.y < 0) {
-      place(overboard, s.yaw)
-      return
-    }
     rb.setNextKinematicTranslation({
       x: s.x + DECK_SPACE[0],
       y: s.y + DECK_SPACE[1],
       z: s.z + DECK_SPACE[2],
     })
+    return s.y < WATERLINE
   }
 
   /** The camera behind the walker, pulled in short of anything solid, and `shoulder` to their

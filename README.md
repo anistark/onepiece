@@ -20,6 +20,10 @@ press **B** to board her, on foot: same walking keys, and every deck is walkable
 to the quarterdeck. At the wheel, press **H** to take the helm: **A D** turn the wheel and **W S**
 trim the sails, and she keeps sailing when you let go. **E** goes ashore at a port.
 
+**Space** at a ledge climbs it: the rail, the wheel housing, the ram's head at her prow. Go over
+the side and you swim, and she heaves to so you can catch her; **B** climbs back aboard. You can
+also wade out to her from an island and board her from the water.
+
 The **✎ Edit** toggle switches to an orbit-camera editor: click a component to
 select it, move/rotate with gizmos, add/duplicate/delete nodes, undo with ⌘Z,
 and export the world back to JSON.

@@ -57,13 +57,21 @@ export interface Prompt {
   /** World file the action travels to. */
   to: string
   kind: PromptKind
+  /** Arrive on the ship's deck, rather than on whichever vessel you were last on. */
+  aboard?: boolean
 }
 
 let prompt: Prompt | null = null
 
 /** A `TravelZone` the player/boat is inside publishes its action. Stable identity when unchanged. */
 export function setPrompt(next: Prompt) {
-  if (prompt && prompt.label === next.label && prompt.to === next.to && prompt.kind === next.kind) {
+  if (
+    prompt &&
+    prompt.label === next.label &&
+    prompt.to === next.to &&
+    prompt.kind === next.kind &&
+    prompt.aboard === next.aboard
+  ) {
     return
   }
   prompt = next
@@ -84,6 +92,21 @@ export function clearPrompt(to?: string) {
 /** The current contextual action, or `null`. */
 export function getPrompt(): Prompt | null {
   return prompt
+}
+
+let boardingOnArrival = false
+
+/** Take a prompt: travel, and remember if it was to come aboard the ship. */
+export function followPrompt(next: Prompt) {
+  boardingOnArrival = !!next.aboard
+  requestVoyage(next.to)
+}
+
+/** Read and clear whether this arrival is straight onto the ship's deck. */
+export function takeBoarding(): boolean {
+  const boarding = boardingOnArrival
+  boardingOnArrival = false
+  return boarding
 }
 
 // --- transfer: changing vessels at sea --------------------------------------
@@ -117,8 +140,8 @@ export function takeTransfer(): boolean {
 
 // --- bridge: where you are on the ship, and what you can do from there -------
 
-/** In the boat, on the ship's deck, or at her wheel. */
-export type Station = 'boat' | 'deck' | 'wheel'
+/** In the boat, on the ship's deck, at her wheel, or in the water. */
+export type Station = 'boat' | 'deck' | 'wheel' | 'water'
 
 export interface Bridge {
   station: Station

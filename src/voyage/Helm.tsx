@@ -22,6 +22,7 @@ import {
   saveFleet,
   setBridge,
   setTransfer,
+  takeBoarding,
   takeHelm,
   takeTransfer,
   type VesselKey,
@@ -100,6 +101,16 @@ const BELOW = LEVEL.main + 0.2
 const WHEEL_BOOM = 3.4
 const WHEEL_SHOULDER = 1.15
 const WAIST: V3 = [2.6, LEVEL.main + STANDING + 0.05, 2]
+// In the water you're out in the world, not in her frame: she sails on without you.
+const SWIM = 3.6
+const SWIM_FAST = 5.2
+const SWIMMER_HULL: Vessel['hull'] = [0.4, 0.6, 0.4]
+/** How near her hull, or the boat, you can be and still haul yourself aboard. */
+const CLIMB_ABOARD = 5
+const WATER_BOOM = 5
+/** How deep the swimmer's figure sits, and the least water a swimmer can use. */
+const AFLOAT = -0.45
+const SHOAL = -0.5
 /** The figure's origin sits a little under the capsule's centre, so its sandals meet the deck. */
 const FIGURE_DROP = 0.1
 /** Frames to hold her at `DECK_SPACE` so every collider she owns has mounted there. */
@@ -130,6 +141,7 @@ const AT = new Vector3()
 const DESIRED_CAM = new Vector3()
 const LOOK_AT = new Vector3()
 const AIM_LOCAL = new Vector3()
+const DROP = new Vector3()
 const EULER = new Euler(0, 0, 0, 'YXZ')
 const QUAT = new Quaternion()
 
@@ -186,9 +198,10 @@ function fend({ boat, ship }: { boat: Underway; ship: Pose }, unit: number) {
  * on forward/back, an instant tiller on left/right, and a chase camera astern. Boarding the ship
  * puts you on her deck on foot (see `useDeckWalker`). Take the wheel and she handles like what she
  * is: left/right turn a wheel that spins and eases back, forward/back trim the sails, and that
- * trim holds when you let go, so she keeps sailing while you walk her decks. Whatever you leave
- * coasts to a stop. Only the vessel you're on owns the kinematic body, so a hull left at a port
- * can't hold its prompt open. Collisions are worked out here rather than by rapier, since a
+ * trim holds when you let go, so she keeps sailing while you walk her decks. Climb the rail and go
+ * over the side and you're swimming, in the world rather than her frame; she heaves to so you can
+ * get back to her. Whatever you leave coasts to a stop. Only what you're on owns the kinematic
+ * body, so a hull left at a port can't hold its prompt open. Collisions are worked out here rather than by rapier, since a
  * kinematic body answers to nothing: land and docks come from the world's ground query, and the
  * hulls fend off each other. The hulls stay pure procedural props; all the control logic lives
  * here, per the project's traversal layer.
@@ -214,9 +227,14 @@ export function Helm({
       z: at[2],
       yaw: turn[1],
     })
+    const boarding = takeBoarding()
     return {
-      active: saved?.active ?? ('boat' as VesselKey),
-      station: (saved?.active === 'ship' ? 'wheel' : 'deck') as Exclude<Station, 'boat'>,
+      active: boarding ? 'ship' : (saved?.active ?? ('boat' as VesselKey)),
+      station: (saved?.active === 'ship' && !boarding ? 'wheel' : 'deck') as Exclude<
+        Station,
+        'boat'
+      >,
+      swimmer: { x: 0, z: 0, yaw: 0, vel: 0 } as Underway,
       boat: { ...(saved?.boat ?? start(position, rotation)), vel: 0 } as Underway,
       ship: {
         ...(saved?.ship ?? start(shipPosition, shipRotation)),
@@ -233,6 +251,7 @@ export function Helm({
   const boat = useRef<Group>(null)
   const ship = useRef<Group>(null)
   const figure = useRef<Group>(null)
+  const swimmerFigure = useRef<Group>(null)
   const wheel = useRef<Object3D | null>(null)
   const atWheel = useRef(false)
   const aim = useRef(new Vector3())
@@ -240,7 +259,8 @@ export function Helm({
   const settle = useRef(1)
   const placed = useRef(false)
   const launching = useRef(LAUNCH_FRAMES)
-  const walker = useDeckWalker(WHEEL_SPOT, WAIST)
+  const spawn = fleet.station === 'wheel' ? WHEEL_SPOT : WAIST
+  const walker = useDeckWalker(spawn)
 
   useEffect(
     () => () => {
@@ -297,26 +317,47 @@ export function Helm({
     const trim = (forward ? 1 : 0) - (backward ? 1 : 0)
     const w = walker.state.current
 
-    const other: VesselKey = fleet.active === 'boat' ? 'ship' : 'boat'
-    const near = alongside(fleet, unit)
-    setTransfer(near ? VESSELS[other].board : null)
-    if (takeTransfer() && near) {
-      fleet.active = other
-      const [x, y, z] = VESSELS[other].hull
+    const fitHull = ([x, y, z]: Vessel['hull']) =>
       hull.current?.setHalfExtents({ x: x * unit, y: y * unit, z: z * unit })
+
+    // What's in reach: from a vessel, the other one alongside; from the water, either of them.
+    const swimmer = fleet.swimmer
+    const inWater = fleet.station === 'water'
+    let offer: VesselKey | null = null
+    if (inWater) {
+      const { across, along } = toHull(swimmer.x, swimmer.z, fleet.ship)
+      const [halfBeam, , halfLength] = VESSELS.ship.hull
+      const a = (halfBeam + CLIMB_ABOARD) * unit
+      const b = (halfLength + CLIMB_ABOARD) * unit
+      if (Math.hypot(across / a, along / b) < 1) offer = 'ship'
+      else if (
+        Math.hypot(swimmer.x - fleet.boat.x, swimmer.z - fleet.boat.z) <
+        CLIMB_ABOARD * unit
+      ) {
+        offer = 'boat'
+      }
+    } else if (alongside(fleet, unit)) {
+      offer = fleet.active === 'boat' ? 'ship' : 'boat'
+    }
+    setTransfer(offer ? VESSELS[offer].board : null)
+    if (takeTransfer() && offer) {
+      fleet.active = offer
+      fitHull(VESSELS[offer].hull)
       settle.current = 0
-      if (other === 'ship') {
-        // Over the side nearest the boat, looking forward along the deck, with the camera coming
-        // along from wherever it is now.
-        const side = toHull(fleet.boat.x, fleet.boat.z, fleet.ship).across < 0 ? -1 : 1
-        fleet.station = 'deck'
+      fleet.station = 'deck'
+      if (offer === 'ship') {
+        // Over the side nearest you, looking forward along the deck, with the camera coming along
+        // from wherever it is now.
+        const from = inWater ? swimmer : fleet.boat
+        const side = toHull(from.x, from.z, fleet.ship).across < 0 ? -1 : 1
         walker.place([side * WAIST[0], WAIST[1], WAIST[2]], 0)
         const here = toHull(camera.position.x, camera.position.z, fleet.ship)
         camLocal.current.set(here.across, camera.position.y, here.along)
       }
     }
 
-    const aboard = fleet.active === 'ship'
+    const swimming = fleet.station === 'water'
+    const aboard = fleet.active === 'ship' && !swimming
     const reachable =
       aboard &&
       fleet.station === 'deck' &&
@@ -337,7 +378,7 @@ export function Helm({
     for (const key of ['boat', 'ship'] as const) {
       const v = fleet[key]
       const { speed, response, turnRate } = VESSELS[key]
-      const helm = key === fleet.active
+      const helm = key === fleet.active && !swimming
 
       // A move is only refused if it goes from clear to blocked, so a hull shoved onto something
       // can always work its way off again.
@@ -402,15 +443,15 @@ export function Helm({
 
     if (wheel.current) wheel.current.rotation.z = -fleet.ship.rudder * WHEEL_SPIN
 
-    // Drive the kinematic body with the vessel you're on.
-    const v = fleet[fleet.active]
+    // Drive the kinematic body with whatever you're on, or with you if you're in the water.
+    const v = swimming ? swimmer : fleet[fleet.active]
     AT.set(v.x, 0, v.z)
     rb.setNextKinematicTranslation(AT)
     EULER.set(0, v.yaw, 0)
     rb.setNextKinematicRotation(QUAT.setFromEuler(EULER))
 
     setBridge({
-      station: aboard ? fleet.station : 'boat',
+      station: swimming ? 'water' : aboard ? fleet.station : 'boat',
       helm: steering ? 'Let go of the helm' : reachable ? 'Take the helm' : null,
       sail: aboard ? Math.round(fleet.ship.sail * 10) * 10 : 0,
     })
@@ -420,7 +461,18 @@ export function Helm({
       // On foot or at the wheel, everything happens in her frame: walking, the figure and the
       // camera. So she can't sail out from under the view, whatever speed she's making.
       walker.look(keys, delta)
-      if (!steering) walker.walk(keys, delta)
+      if (!steering && walker.walk(keys, delta)) {
+        // Over the side. She heaves to, or she'd sail away and leave you; from here you're in
+        // the world, so your view turns with you rather than with her.
+        fromHull({ x: w.x, y: 0, z: w.z }, fleet.ship, DROP)
+        swimmer.x = DROP.x
+        swimmer.z = DROP.z
+        w.yaw += fleet.ship.yaw
+        w.facing += fleet.ship.yaw
+        fleet.station = 'water'
+        fitHull(SWIMMER_HULL)
+        settle.current = 0
+      }
       const { reach, cam, aim: ahead } = steering
         ? walker.boom(WHEEL_BOOM * unit, WHEEL_SHOULDER * unit)
         : walker.boom((w.y < BELOW ? BELOW_BOOM : DECK_BOOM) * unit)
@@ -437,8 +489,52 @@ export function Helm({
         figure.current.position.set(w.x, w.y - FIGURE_DROP, w.z)
         figure.current.rotation.y = w.facing
       }
+      if (swimmerFigure.current) swimmerFigure.current.visible = false
+    } else if (swimming) {
+      walker.look(keys, delta)
+      const ahead = trim
+      const across = held
+      const sin = Math.sin(w.yaw)
+      const cos = Math.cos(w.yaw)
+      let mx = sin * ahead + cos * across
+      let mz = cos * ahead - sin * across
+      const length = Math.hypot(mx, mz)
+      if (length > 0) {
+        const speed = ((keys.run ? SWIM_FAST : SWIM) * unit) / length
+        mx *= speed
+        mz *= speed
+        const turn = Math.atan2(mx, mz) - w.facing
+        w.facing += Math.atan2(Math.sin(turn), Math.cos(turn)) * Math.min(1, delta * 8)
+        const nx = swimmer.x + mx * delta
+        const nz = swimmer.z + mz * delta
+        const h = seabed(nx, nz)
+        const solid =
+          (h !== sea && h > SHOAL * unit) ||
+          hazards.some(([x, z, r]) => Math.hypot(nx - x * unit, nz - z * unit) < (r + 0.6) * unit)
+        if (!solid) {
+          swimmer.x = nx
+          swimmer.z = nz
+        }
+      }
+      fend({ boat: swimmer, ship: fleet.ship }, unit)
+
+      if (figure.current) figure.current.visible = false
+      if (swimmerFigure.current) {
+        swimmerFigure.current.visible = true
+        swimmerFigure.current.position.set(swimmer.x, AFLOAT * unit, swimmer.z)
+        swimmerFigure.current.rotation.y = w.facing
+      }
+      // Your view, from behind and above the swell, in the world's frame.
+      FORWARD.set(Math.sin(w.yaw), 0, Math.cos(w.yaw))
+      AT.set(swimmer.x, 0, swimmer.z)
+      DESIRED_CAM.copy(AT).addScaledVector(FORWARD, -WATER_BOOM * unit * Math.cos(w.pitch))
+      DESIRED_CAM.y = Math.max(1, 1.2 - Math.sin(w.pitch) * WATER_BOOM) * unit
+      camera.position.lerp(DESIRED_CAM, Math.min(1, delta * (3 + 7 * settle.current)))
+      LOOK_AT.copy(AT).addScaledVector(FORWARD, 10 * unit)
+      LOOK_AT.y = (1 + Math.sin(w.pitch) * 10) * unit
     } else {
       if (figure.current) figure.current.visible = false
+      if (swimmerFigure.current) swimmerFigure.current.visible = false
       // Chase camera astern and above, easing in (snap on the first frame).
       FORWARD.set(Math.sin(v.yaw), 0, Math.cos(v.yaw))
       DESIRED_CAM.copy(AT).addScaledVector(FORWARD, -BOAT_CAM.distance * unit)
@@ -477,9 +573,9 @@ export function Helm({
         type="kinematicPosition"
         colliders={false}
         position={[
-          WHEEL_SPOT[0] + DECK_SPACE[0],
-          WHEEL_SPOT[1] + DECK_SPACE[1],
-          WHEEL_SPOT[2] + DECK_SPACE[2],
+          spawn[0] + DECK_SPACE[0],
+          spawn[1] + DECK_SPACE[1],
+          spawn[2] + DECK_SPACE[2],
         ]}
       >
         <CapsuleCollider ref={walker.capsule} args={CAPSULE} />
@@ -497,6 +593,9 @@ export function Helm({
           <group ref={figure} visible={false}>
             <StrawHatFigure still={atWheel} />
           </group>
+        </group>
+        <group ref={swimmerFigure} visible={false}>
+          <StrawHatFigure />
         </group>
       </Dynamic>
     </>
