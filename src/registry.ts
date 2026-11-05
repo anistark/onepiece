@@ -68,10 +68,12 @@ import { Wall } from './runek/Wall'
 import { Well } from './runek/Well'
 import { Windmill } from './runek/Windmill'
 import { Window } from './runek/Window'
-// App-owned traversal glue (not vendored): the two vessels at sea and the port travel zones.
+// App-owned traversal glue (not vendored): the two vessels at sea, the ship as seen from the
+// islands, and the port travel zones.
 // One Piece travels by boarding boats and landing at ports — no portals. (The Signpost and
 // Sailboat are generic Runek components, vendored above.)
 import { Helm } from './voyage/Helm'
+import { Offing } from './voyage/Offing'
 import { TravelZone } from './voyage/TravelZone'
 // App-owned avatar visual (not vendored): the straw-hat silhouette stays in this repo.
 import { StrawHatFigure } from './StrawHatFigure'
@@ -122,6 +124,7 @@ export const registry: ComponentRegistry = {
   Level,
   LightRig,
   Ocean,
+  Offing,
   Palm,
   Path,
   Person,
