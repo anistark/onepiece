@@ -5,7 +5,8 @@
 // shared across both React roots, so an in-world `TravelZone` can publish here and `App.tsx`
 // (subscribed via `useSyncExternalStore`) hears it. It carries the pending voyage (a world swap
 // in flight), the current contextual action prompt (board a boat / go ashore), the offer to
-// change vessels at sea, your station aboard, and where the fleet was left while you're ashore.
+// change vessels at sea, your station aboard, where the fleet was left while you're ashore, and
+// whether the touch controls are up.
 
 type Listener = () => void
 
@@ -182,6 +183,26 @@ export function takeHelm(): boolean {
   const requested = helmRequested
   helmRequested = false
   return requested
+}
+
+// --- touch: whether Runek's on-screen controls are up ------------------------
+
+/** A phone or tablet: laid out for touch before the first one, which is what brings the controls up. */
+const TOUCH_FIRST = window.matchMedia('(pointer: coarse)').matches
+
+let touch = TOUCH_FIRST
+
+/** `Hud` publishes this; the shell moves what it draws out from under the thumbs. */
+export function setTouch(shown: boolean) {
+  const next = shown || TOUCH_FIRST
+  if (touch === next) return
+  touch = next
+  emit()
+}
+
+/** Whether to lay out for the touch controls. */
+export function getTouch(): boolean {
+  return touch
 }
 
 // --- fleet: where the vessels were left ---------------------------------------

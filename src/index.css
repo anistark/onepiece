@@ -283,3 +283,56 @@ body,
     transform: translate(-50%, 0);
   }
 }
+
+/* Runek's touch controls are up (`body.touch`, set by `App`): a stick in the bottom-left corner
+   and round buttons in the bottom-right. The hint moves up beside the compass, the prompts clear
+   the thumbs, and the footer keeps only what fits between them. */
+.touch .hint {
+  top: 4rem;
+  right: 1rem;
+  bottom: auto;
+  left: auto;
+  transform: none;
+  max-width: min(14rem, calc(100vw - 9.5rem));
+  border-radius: 12px;
+  text-align: right;
+  text-wrap: balance;
+  white-space: normal;
+}
+
+.touch .action-prompt {
+  bottom: 10.5rem;
+}
+
+.touch .action-prompt.board {
+  bottom: 13.75rem;
+}
+
+.touch .action-prompt.board.stacked {
+  bottom: 17rem;
+}
+
+.touch .action-prompt kbd,
+.touch .footer-links {
+  display: none;
+}
+
+.touch .site-footer {
+  justify-content: center;
+  background: none;
+}
+
+/* A phone on its side has no height to stack in, and room between the thumbs. */
+@media (max-height: 500px) {
+  .touch .action-prompt {
+    bottom: 2.75rem;
+  }
+
+  .touch .action-prompt.board {
+    bottom: 6rem;
+  }
+
+  .touch .action-prompt.board.stacked {
+    bottom: 9.25rem;
+  }
+}

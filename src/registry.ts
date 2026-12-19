@@ -83,6 +83,7 @@ import { StrawHatFigure } from './StrawHatFigure'
 // once its design settles. GoingMerry dresses the generic vendored Ship, and that dressing
 // stays here for the same reason.
 import { GoingMerry } from './GoingMerry'
+import { Hud } from './Hud'
 import { SkullRock } from './SkullRock'
 import { Torch } from './Torch'
 
@@ -118,6 +119,7 @@ export const registry: ComponentRegistry = {
   Helm,
   // Composites: data-only arrangements of parts, expanded by the renderer.
   House: houseComposite as unknown as CompositeDef,
+  Hud,
   Hut,
   Interactable,
   Ladder,

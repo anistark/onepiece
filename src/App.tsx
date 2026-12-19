@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState, useSyncExternalStore } from 'react'
 import { registry } from './registry'
 import { Footer } from './Footer'
+import { Hint } from './Hint'
 import { InfoPanel } from './InfoPanel'
 import { islandInfo } from './islandInfo'
 import {
@@ -9,6 +10,7 @@ import {
   followPrompt,
   getBridge,
   getPrompt,
+  getTouch,
   getTransfer,
   getVoyage,
   requestHelm,
@@ -23,15 +25,11 @@ const START_WORLD = '/dawn-island.world.json'
 const SEA_WORLDS = new Set(['/east-blue.world.json'])
 // How long the screen stays black between worlds (matches the .voyage-fade CSS transition).
 const FADE_MS = 450
-// The ship's compass HUD (vendored Runek component), injected into every rendered world —
-// never into the world data itself, so the editor and serialized JSON stay clean, and the
-// dial vanishes in edit mode (the editor renders the un-injected data). North defaults to +Z,
-// matching how the islands are authored (decisions #10).
-const COMPASS: WorldNode = {
-  type: 'Compass',
-  id: '__compass',
-  props: { corner: 'bottom-left', inset: [16, 48] },
-}
+// The ship's compass HUD (the vendored Runek component, placed by `Hud`), injected into every
+// rendered world — never into the world data itself, so the editor and serialized JSON stay
+// clean, and the dial vanishes in edit mode (the editor renders the un-injected data). North
+// defaults to +Z, matching how the islands are authored (decisions #10).
+const HUD: WorldNode = { type: 'Hud', id: '__hud', props: {} }
 
 export function App() {
   const [worldFile, setWorldFile] = useState(START_WORLD)
@@ -48,6 +46,12 @@ export function App() {
   const prompt = useSyncExternalStore(subscribe, getPrompt)
   const transfer = useSyncExternalStore(subscribe, getTransfer)
   const bridge = useSyncExternalStore(subscribe, getBridge)
+  // Runek's touch controls own the bottom corners while they're up; the CSS keys off this.
+  const touch = useSyncExternalStore(subscribe, getTouch)
+
+  useEffect(() => {
+    document.body.classList.toggle('touch', touch)
+  }, [touch])
 
   // On foot you act near a boat ('board'); at the helm you act at a port ('ashore').
   const actionable =
@@ -103,7 +107,7 @@ export function App() {
   }, [canAct, canBoard, canHelm, prompt])
 
   const renderWorld = useMemo<WorldData | null>(
-    () => world && { ...world, nodes: [...world.nodes, COMPASS] },
+    () => world && { ...world, nodes: [...world.nodes, HUD] },
     [world],
   )
 
@@ -160,36 +164,7 @@ export function App() {
         </button>
       )}
 
-      {!editing && !showInfo && (
-        <p className="hint">
-          {bridge?.station === 'wheel' ? (
-            <>
-              <b>A D</b> turn the wheel · <b>W S</b> trim the sails ·{' '}
-              {bridge.sail < 0 ? 'backing' : 'sails'} <b>{Math.abs(bridge.sail)}%</b> ·{' '}
-              <b>←→↑↓</b> look
-            </>
-          ) : bridge?.station === 'deck' ? (
-            <>
-              <b>WASD</b> walk · <b>←→</b> turn · <b>↑↓</b> look · <b>Shift</b> run ·{' '}
-              <b>Space</b> jump, or climb a ledge · the wheel is on the quarterdeck
-            </>
-          ) : bridge?.station === 'water' ? (
-            <>
-              <b>WASD</b> swim · <b>←→</b> turn · <b>↑↓</b> look · <b>Shift</b> faster · reach a
-              vessel to <b>board</b>
-            </>
-          ) : sailMode ? (
-            <>
-              <b>WASD</b> to steer · come alongside to <b>board</b> · sail to a port and{' '}
-              <b>go ashore</b>
-            </>
-          ) : (
-            <>
-              <b>WASD</b> move · <b>←→</b> turn · <b>↑↓</b> look · <b>Shift</b> run · <b>Space</b> jump · board a boat
-            </>
-          )}
-        </p>
-      )}
+      {!editing && !showInfo && <Hint touch={touch} sailMode={sailMode} bridge={bridge} />}
 
       <Footer />
 

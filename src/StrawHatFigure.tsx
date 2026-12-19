@@ -3,15 +3,13 @@
 // decisions #5). Pure procedural geometry sized to the Player capsule envelope
 // (~1.3 units tall, centered at the capsule origin); no physics of its own.
 //
-// Animation: an idle/walk/run gait, a swim and a ladder climb. Under a Runek `Player` they follow
-// the avatar's own motion (`PlayerMotionContext`), so they hold for a touch stick as for the keys.
-// Aboard and overboard in the East Blue there is no `Player`, and the gait follows the keyboard
-// intent (drei `useKeyboardControls`) that `Helm` moves the figure by.
+// Animation: an idle/walk/run gait, a swim and a ladder climb, all following the motion whoever
+// carries the figure publishes (`PlayerMotionContext`): a Runek `Player` on the islands, `Helm` at
+// sea. So they hold for a touch stick as for the keys.
 
-import { useKeyboardControls } from '@react-three/drei'
 import { useFrame } from '@react-three/fiber'
 import { PlayerMotionContext } from '@runek/core'
-import { type RefObject, useContext, useRef } from 'react'
+import { useContext, useRef } from 'react'
 import type { Group } from 'three'
 
 export interface StrawHatFigureProps {
@@ -27,10 +25,6 @@ export interface StrawHatFigureProps {
   skinColor?: string
   /** Hair color. */
   hairColor?: string
-  /** Stand still whatever the keys say, while it's true: at a wheel, say, where they steer. */
-  still?: RefObject<boolean>
-  /** Swimming, for whoever carries the figure without a `Player`. */
-  afloat?: boolean
 }
 
 // Limb pivots (hips/shoulders), so a leg/arm swings from its joint rather than its center.
@@ -64,8 +58,6 @@ export function StrawHatFigure({
   bandColor = '#c22a20',
   skinColor = '#e8b98c',
   hairColor = '#1c1c1c',
-  still,
-  afloat = false,
 }: StrawHatFigureProps) {
   const motion = useContext(PlayerMotionContext)
   const root = useRef<Group>(null)
@@ -73,8 +65,6 @@ export function StrawHatFigure({
   const legR = useRef<Group>(null)
   const armL = useRef<Group>(null)
   const armR = useRef<Group>(null)
-
-  const [, getKeys] = useKeyboardControls()
 
   // Smoothed gait state, persisted across frames.
   const phase = useRef(0)
@@ -88,16 +78,13 @@ export function StrawHatFigure({
     const delta = Math.min(rawDelta, 0.05) // clamp to survive tab-out hitches
     const k = 1 - Math.exp(-RESPONSE * delta)
 
-    const keys = getKeys()
     const m = motion?.current
-    const wantsMove = m
-      ? m.speed > WALKS_AT
-      : !still?.current && (keys.forward || keys.backward || keys.leftward || keys.rightward)
-    const wantsRun = m ? m.speed > RUNS_AT : keys.run
+    const wantsMove = (m?.speed ?? 0) > WALKS_AT
+    const wantsRun = (m?.speed ?? 0) > RUNS_AT
     moving.current += ((wantsMove ? 1 : 0) - moving.current) * k
     running.current += ((wantsMove && wantsRun ? 1 : 0) - running.current) * k
 
-    const swim = m ? m.swim : afloat ? 'swim' : null
+    const swim = m?.swim
     const deep = swim != null && swim !== 'swim'
     const onLadder = m?.climb != null || m?.ledge != null
     const ks = 1 - Math.exp(-SWIM_RESPONSE * delta)

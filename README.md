@@ -24,6 +24,9 @@ trim the sails, and she keeps sailing when you let go. **E** goes ashore at a po
 the side and you swim, and she heaves to so you can catch her; **B** climbs back aboard. You can
 also swim out to her from an island and board her from the water.
 
+On a phone or tablet, a thumb stick walks, swims, steers the boat and works the ship's wheel and
+sails; drag anywhere else to look, and tap the prompts.
+
 The **✎ Edit** toggle switches to an orbit-camera editor: click a component to
 select it, move/rotate with gizmos, add/duplicate/delete nodes, undo with ⌘Z,
 and export the world back to JSON.

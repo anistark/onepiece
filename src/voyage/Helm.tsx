@@ -1,4 +1,3 @@
-import { useKeyboardControls } from '@react-three/drei'
 import { useFrame, useThree } from '@react-three/fiber'
 import {
   CapsuleCollider,
@@ -7,7 +6,14 @@ import {
   type RapierRigidBody,
   RigidBody,
 } from '@react-three/rapier'
-import { Dynamic, useGround, useWorld, type WorldComponentProps } from '@runek/core'
+import {
+  Dynamic,
+  type PlayerMotion,
+  PlayerMotionContext,
+  useGround,
+  useWorld,
+  type WorldComponentProps,
+} from '@runek/core'
 import { useEffect, useRef, useState } from 'react'
 import { Euler, type Group, type Mesh, type Object3D, Quaternion, Vector3 } from 'three'
 import { GoingMerry } from '../GoingMerry'
@@ -28,6 +34,7 @@ import {
   type VesselKey,
 } from './store'
 import { CAPSULE, DECK_SPACE, STANDING, useDeckWalker, type V3 } from './useDeckWalker'
+import { along as straight, useSailorInput } from './useSailorInput'
 
 export interface HelmProps extends WorldComponentProps {
   /** Where the ship rides at anchor until someone boards her. `position` and `rotation` place
@@ -195,7 +202,8 @@ function fend({ boat, ship }: { boat: Underway; ship: Pose }, unit: number) {
 
 /**
  * The East Blue's two vessels and the controller that sails them. You start in the boat: throttle
- * on forward/back, an instant tiller on left/right, and a chase camera astern. Boarding the ship
+ * on forward/back, an instant tiller on left/right, and a chase camera astern. A touch stick
+ * does the same jobs as the keys. Boarding the ship
  * puts you on her deck on foot (see `useDeckWalker`). Take the wheel and she handles like what she
  * is: left/right turn a wheel that spins and eases back, forward/back trim the sails, and that
  * trim holds when you let go, so she keeps sailing while you walk her decks. Climb the rail and go
@@ -217,7 +225,7 @@ export function Helm({
   const { unit, ground: sea } = useWorld()
   const seabed = useGround()
   const camera = useThree((s) => s.camera)
-  const [, getKeys] = useKeyboardControls()
+  const getInput = useSailorInput()
 
   // Mutated every frame: the sim's state, not React's. Resumes from the last visit to this sea.
   const [fleet] = useState(() => {
@@ -253,7 +261,16 @@ export function Helm({
   const figure = useRef<Group>(null)
   const swimmerFigure = useRef<Group>(null)
   const wheel = useRef<Object3D | null>(null)
-  const atWheel = useRef(false)
+  // What a `Player` publishes for its body, for the figure here to walk and swim by.
+  const motion = useRef<PlayerMotion>({
+    speed: 0,
+    distance: 0,
+    vertical: 0,
+    grounded: true,
+    heading: 0,
+    lookYaw: 0,
+    lookPitch: 0,
+  })
   const aim = useRef(new Vector3())
   const camLocal = useRef(new Vector3())
   const settle = useRef(1)
@@ -311,11 +328,9 @@ export function Helm({
       return
     }
     const delta = Math.min(dt, 0.05) // clamp so a stutter can't fling a hull
-    const keys = getKeys()
-    const { forward, backward, leftward, rightward } = keys
-    const held = (leftward ? 1 : 0) - (rightward ? 1 : 0)
-    const trim = (forward ? 1 : 0) - (backward ? 1 : 0)
+    const input = getInput()
     const w = walker.state.current
+    const was = { x: w.x, z: w.z }
 
     const fitHull = ([x, y, z]: Vessel['hull']) =>
       hull.current?.setHalfExtents({ x: x * unit, y: y * unit, z: z * unit })
@@ -373,7 +388,6 @@ export function Helm({
       }
     }
     const steering = aboard && fleet.station === 'wheel'
-    atWheel.current = steering
 
     for (const key of ['boat', 'ship'] as const) {
       const v = fleet[key]
@@ -388,16 +402,19 @@ export function Helm({
       let turn: number
       if (key === 'ship') {
         const s = fleet.ship
-        if (steering) s.sail = Math.min(1, Math.max(ASTERN, s.sail + trim * TRIM * delta))
+        if (steering) {
+          const sail = s.sail + straight(input.ahead) * TRIM * delta
+          s.sail = Math.min(1, Math.max(ASTERN, sail))
+        }
         if (!helm) s.sail = 0
-        const goal = steering ? held : 0
+        const goal = steering ? straight(input.left) : 0
         const step = (goal ? WHEEL_OVER : WHEEL_BACK) * delta
         s.rudder += Math.min(step, Math.max(-step, goal - s.rudder))
         const bite = Math.min(1, Math.abs(s.vel) / (speed * STEERAGE)) * Math.sign(s.vel)
         s.swing += (s.rudder * turnRate * bite - s.swing) * Math.min(1, delta * SWING)
         turn = s.swing * delta
       } else {
-        turn = helm ? held * turnRate * delta : 0
+        turn = helm ? input.left * turnRate * delta : 0
       }
       if (turn) {
         if (blocked({ ...v, yaw: v.yaw + turn })) {
@@ -414,11 +431,7 @@ export function Helm({
           ? fleet.ship.sail * speed
           : !helm
             ? 0
-            : forward
-              ? speed
-              : backward
-                ? -speed * 0.4
-                : 0
+            : input.ahead * speed * (input.ahead < 0 ? 0.4 : 1)
       v.vel += (target - v.vel) * Math.min(1, delta * response)
       const next = {
         x: v.x + Math.sin(v.yaw) * v.vel * unit * delta,
@@ -460,8 +473,8 @@ export function Helm({
     if (aboard) {
       // On foot or at the wheel, everything happens in her frame: walking, the figure and the
       // camera. So she can't sail out from under the view, whatever speed she's making.
-      walker.look(keys, delta)
-      if (!steering && walker.walk(keys, delta)) {
+      walker.look(input, delta)
+      if (!steering && walker.walk(input, delta)) {
         // Over the side. She heaves to, or she'd sail away and leave you; from here you're in
         // the world, so your view turns with you rather than with her.
         fromHull({ x: w.x, y: 0, z: w.z }, fleet.ship, DROP)
@@ -491,16 +504,15 @@ export function Helm({
       }
       if (swimmerFigure.current) swimmerFigure.current.visible = false
     } else if (swimming) {
-      walker.look(keys, delta)
-      const ahead = trim
-      const across = held
+      walker.look(input, delta)
+      const { ahead, left: across } = input
       const sin = Math.sin(w.yaw)
       const cos = Math.cos(w.yaw)
       let mx = sin * ahead + cos * across
       let mz = cos * ahead - sin * across
       const length = Math.hypot(mx, mz)
       if (length > 0) {
-        const speed = ((keys.run ? SWIM_FAST : SWIM) * unit) / length
+        const speed = ((input.run ? SWIM_FAST : SWIM) * unit * Math.min(1, length)) / length
         mx *= speed
         mz *= speed
         const turn = Math.atan2(mx, mz) - w.facing
@@ -549,6 +561,14 @@ export function Helm({
       LOOK_AT.y += BOAT_CAM.aim * unit
     }
 
+    const m = motion.current
+    m.swim = fleet.station === 'water' ? 'swim' : null
+    m.speed = swimming
+      ? Math.hypot(input.ahead, input.left) * SWIM
+      : aboard && !steering && delta > 0
+        ? Math.hypot(w.x - was.x, w.z - was.z) / delta
+        : 0
+
     // Changing vessels swings the aim across rather than snapping; `settle` runs back up to 1,
     // where the aim locks on again.
     aim.current.lerp(LOOK_AT, settle.current)
@@ -591,11 +611,15 @@ export function Helm({
         <group ref={ship} position={DECK_SPACE}>
           <GoingMerry furnish lanterns />
           <group ref={figure} visible={false}>
-            <StrawHatFigure still={atWheel} />
+            <PlayerMotionContext.Provider value={motion}>
+              <StrawHatFigure />
+            </PlayerMotionContext.Provider>
           </group>
         </group>
         <group ref={swimmerFigure} visible={false}>
-          <StrawHatFigure afloat />
+          <PlayerMotionContext.Provider value={motion}>
+            <StrawHatFigure />
+          </PlayerMotionContext.Provider>
         </group>
       </Dynamic>
     </>

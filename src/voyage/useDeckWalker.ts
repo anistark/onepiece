@@ -1,6 +1,7 @@
 import { useThree } from '@react-three/fiber'
 import { type RapierCollider, type RapierRigidBody, useRapier } from '@react-three/rapier'
 import { useEffect, useRef } from 'react'
+import type { SailorInput } from './useSailorInput'
 
 export type V3 = [number, number, number]
 
@@ -36,8 +37,6 @@ const CLIMB_REACH = [0.35, 0.6, 0.95, 1.3]
 const WATERLINE = 0.3
 const STILL = { x: 0, y: 0, z: 0, w: 1 }
 
-type Keys = Record<string, boolean>
-
 export interface Walker {
   x: number
   y: number
@@ -56,7 +55,7 @@ const angle = (a: number) => Math.atan2(Math.sin(a), Math.cos(a))
  * Someone on foot aboard: a kinematic capsule on rapier's character controller, so stairs, sills
  * and walls all behave, with the same keys as the islands (WASD move, arrows or a drag to look,
  * Shift run, Space jump). Space at a ledge climbs it instead, up rails, cannons and the wheel
- * housing, and out onto the ram's head. The camera boom shortens against whatever's behind you,
+ * housing, and out onto the ram's head. On a touch screen the stick walks and a drag looks. The camera boom shortens against whatever's behind you,
  * which matters below decks, where a third-person camera would otherwise sit inside a bulkhead.
  */
 export function useDeckWalker(start: V3) {
@@ -94,25 +93,30 @@ export function useDeckWalker(start: V3) {
   }, [world])
 
   useEffect(() => {
-    let dragging = false
-    const down = () => {
-      dragging = true
+    // One pointer looks at a time, so the thumb on the stick doesn't turn the view as well.
+    let drag: { id: number; x: number; y: number } | null = null
+    const down = (e: PointerEvent) => {
+      drag ??= { id: e.pointerId, x: e.clientX, y: e.clientY }
     }
-    const up = () => {
-      dragging = false
+    const up = (e: PointerEvent) => {
+      if (drag?.id === e.pointerId) drag = null
     }
     const move = (e: PointerEvent) => {
-      if (!dragging) return
+      if (drag?.id !== e.pointerId) return
       const s = state.current
-      s.yaw -= e.movementX * DRAG
-      s.pitch = Math.min(PITCH[1], Math.max(PITCH[0], s.pitch - e.movementY * DRAG))
+      s.yaw -= (e.clientX - drag.x) * DRAG
+      s.pitch = Math.min(PITCH[1], Math.max(PITCH[0], s.pitch - (e.clientY - drag.y) * DRAG))
+      drag.x = e.clientX
+      drag.y = e.clientY
     }
     canvas.addEventListener('pointerdown', down)
     window.addEventListener('pointerup', up)
+    window.addEventListener('pointercancel', up)
     window.addEventListener('pointermove', move)
     return () => {
       canvas.removeEventListener('pointerdown', down)
       window.removeEventListener('pointerup', up)
+      window.removeEventListener('pointercancel', up)
       window.removeEventListener('pointermove', move)
     }
   }, [canvas])
@@ -129,7 +133,7 @@ export function useDeckWalker(start: V3) {
   }
 
   /** Arrow keys turn the view; a drag does the same, from the pointer handlers above. */
-  const look = (keys: Keys, delta: number) => {
+  const look = ({ keys }: SailorInput, delta: number) => {
     const s = state.current
     s.yaw += ((keys.turnLeft ? 1 : 0) - (keys.turnRight ? 1 : 0)) * TURN * delta
     const tilt = ((keys.lookUp ? 1 : 0) - (keys.lookDown ? 1 : 0)) * LOOK * delta
@@ -177,7 +181,7 @@ export function useDeckWalker(start: V3) {
   }
 
   /** Move for one frame. True once they've gone over the side and reached the water. */
-  const walk = (keys: Keys, delta: number) => {
+  const walk = ({ ahead, left, run, keys }: SailorInput, delta: number) => {
     const s = state.current
     const c = controller.current
     const collider = capsule.current
@@ -206,15 +210,13 @@ export function useDeckWalker(start: V3) {
     }
 
     // Along the view: forward is (sin yaw, cos yaw), and left of that is (cos yaw, -sin yaw).
-    const ahead = (keys.forward ? 1 : 0) - (keys.backward ? 1 : 0)
-    const left = (keys.leftward ? 1 : 0) - (keys.rightward ? 1 : 0)
     const sin = Math.sin(s.yaw)
     const cos = Math.cos(s.yaw)
     let mx = sin * ahead + cos * left
     let mz = cos * ahead - sin * left
     const length = Math.hypot(mx, mz)
     if (length > 0) {
-      const speed = (keys.run ? RUN : WALK) / length
+      const speed = ((run ? RUN : WALK) * Math.min(1, length)) / length
       mx *= speed
       mz *= speed
       s.facing += angle(Math.atan2(mx, mz) - s.facing) * Math.min(1, delta * 12)
