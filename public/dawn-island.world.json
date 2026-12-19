@@ -402,7 +402,7 @@
     },
     {
       "type": "Player",
-      "props": { "position": [0, 1.8, 139], "yaw": 3.141592653589793 },
+      "props": { "position": [0, 1.8, 139], "yaw": 3.141592653589793, "swimSpeed": 2.5, "swimSprintSpeed": 5 },
       "children": [{ "type": "StrawHatFigure", "props": {} }]
     }
   ]

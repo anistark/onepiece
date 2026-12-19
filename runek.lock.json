@@ -1,0 +1,457 @@
+{
+  "version": 1,
+  "components": {
+    "arch": {
+      "registry": "0.20.0",
+      "files": {
+        "Arch.tsx": "sha256-AzxHH+NUtgHZs8e4v0QbrovwQ0gYcKPASV6M7KDHSac="
+      }
+    },
+    "barrel": {
+      "registry": "0.20.0",
+      "files": {
+        "Barrel.tsx": "sha256-wFO8b6Ppqw5JV7ZTUKQDqCXVVwhePaOoAeidg15xpfo="
+      }
+    },
+    "bed": {
+      "registry": "0.20.0",
+      "files": {
+        "Bed.tsx": "sha256-SGkndSFxOto05E++jABhcM0v1x7ursd4Xp/e8wIbgBQ="
+      }
+    },
+    "bench": {
+      "registry": "0.20.0",
+      "files": {
+        "Bench.tsx": "sha256-2iEDX8AtHMDwyVFjbb8DAXBmaY3WMVt57nnLC/uAJl8="
+      }
+    },
+    "birds": {
+      "registry": "0.20.0",
+      "files": {
+        "Birds.tsx": "sha256-NQKdRBMh3gKRGrYwWNT7zvC3HKyHcsRO4ZiIuajpujY="
+      }
+    },
+    "book": {
+      "registry": "0.20.0",
+      "files": {
+        "Book.tsx": "sha256-6zKJT3Hdh3lu5ZXrkRMI/J7O0sY00+9HGTnAejYlI6w="
+      }
+    },
+    "bookshelf": {
+      "registry": "0.20.0",
+      "files": {
+        "Bookshelf.tsx": "sha256-QSA+97hKoUIfPAePL37xN9umc3PbsTFW4m+FjGw7igU="
+      }
+    },
+    "bridge": {
+      "registry": "0.20.0",
+      "files": {
+        "Bridge.tsx": "sha256-mnECI5Yq5AWcFPuUdpdMU+aLl+aYIVFPh2EFXgnRKsI="
+      }
+    },
+    "bush": {
+      "registry": "0.20.0",
+      "files": {
+        "Bush.tsx": "sha256-psc7FYoHlF07+YD1AUEWVw12RxkXNFujhdP5S1PhsLI="
+      }
+    },
+    "campfire": {
+      "registry": "0.20.0",
+      "files": {
+        "Campfire.tsx": "sha256-nT8pKRzTTtJBtKBRViYWvY3+4BBbNe7E13C0T3w9vmw="
+      }
+    },
+    "chair": {
+      "registry": "0.20.0",
+      "files": {
+        "Chair.tsx": "sha256-atOnKAh18FoREBcYjHfdLJf598/N6HUMOLRjRwvxb5I="
+      }
+    },
+    "chandelier": {
+      "registry": "0.20.0",
+      "files": {
+        "Chandelier.tsx": "sha256-ebl2iTSOP89V0npVNkSWcg+J35eiQG2HcRX896XV/LI="
+      }
+    },
+    "cliff": {
+      "registry": "0.20.0",
+      "files": {
+        "Cliff.tsx": "sha256-8SJqM5DKQ9FkE3l0KgYFlQnKO+WLSESDwju+IQ9jZYg="
+      }
+    },
+    "clock": {
+      "registry": "0.20.0",
+      "files": {
+        "Clock.tsx": "sha256-QFWEQgumj7EpaWwxbcAwJt6mpMVtJ22HKAvbb1QEyes="
+      }
+    },
+    "clouds": {
+      "registry": "0.20.0",
+      "files": {
+        "Clouds.tsx": "sha256-aLD/5zPA43FUyx3Es1z4mYUh250J4/Jcq+aO9T57IBU="
+      }
+    },
+    "compass": {
+      "registry": "0.20.0",
+      "files": {
+        "Compass.tsx": "sha256-rg1XX+R7ltHy3+CPhDFFHAjB85taqfpRy8aLStAhiLA="
+      }
+    },
+    "counter": {
+      "registry": "0.20.0",
+      "files": {
+        "Counter.tsx": "sha256-PavYIgCLaC7zwoiS66c1OuG8zmDXarzVuRx8rlqjshw="
+      }
+    },
+    "crate": {
+      "registry": "0.20.0",
+      "files": {
+        "Crate.tsx": "sha256-pfH5X680iwa9pGEnlXeyZYunsjiK90mvUStwI+c00LE="
+      }
+    },
+    "dock": {
+      "registry": "0.20.0",
+      "files": {
+        "Dock.tsx": "sha256-gqIhsKOS1vnCbgHxmYTMqzjGC6xUXJkZH2orv3XjU0Q=",
+        "surfaces/dock.ts": "sha256-Wl7+vZRKI1u7ftpt4dOOuiD7lZia9guQKwydKY1i1WQ="
+      }
+    },
+    "door": {
+      "registry": "0.20.0",
+      "files": {
+        "Door.tsx": "sha256-HMx15dTXhSwTNrcLgNI61Z3eUTfXgVtnW7FPghUbTTA="
+      }
+    },
+    "fence": {
+      "registry": "0.20.0",
+      "files": {
+        "Fence.tsx": "sha256-fwAbT2b5Gpf/UZ8GrQ6jFwZfXJXZsQnNQKMjoc/UpIs="
+      }
+    },
+    "flag": {
+      "registry": "0.20.0",
+      "files": {
+        "Flag.tsx": "sha256-8D3RwkogdclX79BVq9Sq3El2RyhxV/DBIvN97QO1dyc="
+      }
+    },
+    "floor": {
+      "registry": "0.20.0",
+      "files": {
+        "Floor.tsx": "sha256-QA1YRppmvwlVErQ6TAuTa+lHf0juftzXrM963EyNuJs=",
+        "surfaces/floor.ts": "sha256-7t21l2h/1nROI+veUEgZluPqvn7jFnNwn7183TVQQqs="
+      }
+    },
+    "flowers": {
+      "registry": "0.20.0",
+      "files": {
+        "Flowers.tsx": "sha256-qqUQX9nWlf41ZlOiQCivR4N+z/QiKMcAsDrt0gnbXfw="
+      }
+    },
+    "fountain": {
+      "registry": "0.20.0",
+      "files": {
+        "Fountain.tsx": "sha256-NnDSTIpJUtEAG9gJ4qe8VsfysBo4lU5H3DvjeHWYELs="
+      }
+    },
+    "grass": {
+      "registry": "0.20.0",
+      "files": {
+        "Grass.tsx": "sha256-2XZ/mEGg56wk5U8VXsuDGj6L8vtrARR/hElZNP2Xjpk=",
+        "nodes/grass.ts": "sha256-ZjC0OuJzh2/RlyBH27USzfmSnCGRKAxXH8Uetgoay7Q=",
+        "nodes/uniforms.ts": "sha256-vO/VM4XmLXh60gwIdNgvQxGguRHRK6wAvCgHYGg4qnE="
+      }
+    },
+    "hedge": {
+      "registry": "0.20.0",
+      "files": {
+        "Hedge.tsx": "sha256-RUAG3P1l0DNOStQ2z9ghCH050vRbHJ9ak6uxGJ+AxQw="
+      }
+    },
+    "house": {
+      "registry": "0.20.0",
+      "files": {
+        "composites/house.json": "sha256-cz1gUczpIkpo75U9m4KDRttVae2UZCnfwwA9/4dw3Ow="
+      }
+    },
+    "hut": {
+      "registry": "0.20.0",
+      "files": {
+        "Hut.tsx": "sha256-92VvLEz1z7q2wTBjdAn2IeZ7+Kp2roRLTra0VHl3pa4="
+      }
+    },
+    "interactable": {
+      "registry": "0.20.0",
+      "files": {
+        "Interactable.tsx": "sha256-3X7xmPIsBM0ICnvjczcqQlzqcAJ/aS5vZj+ds9b32PQ="
+      }
+    },
+    "ladder": {
+      "registry": "0.20.0",
+      "files": {
+        "Ladder.tsx": "sha256-qQMMQzKnww+YVhSWOvOkFBKQDmcYDD+fXvk0GCtssRI="
+      }
+    },
+    "lake": {
+      "registry": "0.20.0",
+      "files": {
+        "Lake.tsx": "sha256-zJ3p9Zj8FKkfvpAKiEyX1SzJBJe7jaHeMArCBq03qtc=",
+        "nodes/uniforms.ts": "sha256-vO/VM4XmLXh60gwIdNgvQxGguRHRK6wAvCgHYGg4qnE=",
+        "nodes/water.ts": "sha256-Com1DGFTV+q0o3US8a9TVWIc8Qa2k8FrSNDYFnwQAak=",
+        "surfaces/lake.ts": "sha256-JxgHu866+ucVwsljofuurzzETQnt/fStUhYzbM3HLd0=",
+        "surfaces/water.ts": "sha256-cjvFSD5COSqfo5EnBLV8W4ZhrA+DusnagV89tnkTh64="
+      }
+    },
+    "lamp": {
+      "registry": "0.20.0",
+      "files": {
+        "Lamp.tsx": "sha256-CWCQm/V+zF48AUNKGPR9CCywgLdrpiGGaaLzvgn3JIY="
+      }
+    },
+    "level": {
+      "registry": "0.20.0",
+      "files": {
+        "Level.tsx": "sha256-gEZfPq/ATItVkcNMzP2R7VyyI9DgLeyiYyp1vH2qF7s="
+      }
+    },
+    "lightrig": {
+      "registry": "0.20.0",
+      "files": {
+        "LightRig.tsx": "sha256-fSJRFabHee9omCYxpnFS7n39EubPwLXWWoNGA8yU3wc="
+      }
+    },
+    "ocean": {
+      "registry": "0.20.0",
+      "files": {
+        "nodes/uniforms.ts": "sha256-vO/VM4XmLXh60gwIdNgvQxGguRHRK6wAvCgHYGg4qnE=",
+        "nodes/water.ts": "sha256-Com1DGFTV+q0o3US8a9TVWIc8Qa2k8FrSNDYFnwQAak=",
+        "Ocean.tsx": "sha256-/O9WP1eY6AC4sTDfeO+chE95YdBFYVXGsO4lzuZYjv4=",
+        "surfaces/water.ts": "sha256-cjvFSD5COSqfo5EnBLV8W4ZhrA+DusnagV89tnkTh64="
+      }
+    },
+    "palm": {
+      "registry": "0.20.0",
+      "files": {
+        "Palm.tsx": "sha256-/7j/z51HXsJS/QK7hVlfvMI2Omz8ZABCbuSfSfhes6g="
+      }
+    },
+    "path": {
+      "registry": "0.20.0",
+      "files": {
+        "Path.tsx": "sha256-WsjlIwWuc/2LG8V7faRWll7hjvsR5enR97AKppQm1vo="
+      }
+    },
+    "person": {
+      "registry": "0.20.0",
+      "files": {
+        "nodes/skin.ts": "sha256-odD8f84Lq5Y2l1LI0ZF+S5FNGdmEFvkAp1Ec6g1W+l8=",
+        "nodes/toon.ts": "sha256-YawnBe/a9BBeZtWJ/xBXycXA+WKGHar/ZrM2WsG159I=",
+        "Person.tsx": "sha256-SxSbQ5QTO90IlxTVOfleE3p2ExbnZg6ExMAA8FNo+qI=",
+        "person/Bubble.tsx": "sha256-NSwAczy/ypnpVFmMp9rnF0m2AqeP8FVgdchxLxY7os0=",
+        "person/build.ts": "sha256-/OTf0M+sSRI41sH0zi3DxA+DYK+dpVxvc1llNzVTy98=",
+        "person/humanoid.ts": "sha256-G4OFfXVB/9Izie8bwcvmVJvhZFb3v2BIp10F6xGt2EU=",
+        "person/materials.ts": "sha256-yx9e4QGZOAfpU3VumfWyIWhpGt+NGrcZYW4ZKHn3K0k=",
+        "person/pose.ts": "sha256-Xp12AnyIynRF+/qWkWqfp3nWwZKVa+HHfl6KqSiAbbs=",
+        "person/resolve.ts": "sha256-qWL0ffW0mDT35vJ9L6mHTR5CsRZMSmCgolyz8gKFhtY=",
+        "person/rig.ts": "sha256-mgYW7WLIg6qgt1RXGiqrM9BHcx5vak5g9ozBz9HXW4o=",
+        "person/route.ts": "sha256-CybSbU2vyPhdGH78CMKURRZz0idEeyLLcbuMfPBcKoQ=",
+        "person/RouteDriver.tsx": "sha256-J4GFKNM9wmrM4CdGgzqZ3e+HbIhUppg5NSbhTROd+YY=",
+        "person/scheduler.ts": "sha256-SkjUNR6mtTBd0NKJLN5RbNfJydHowlD5Zs6r3ReK3HA=",
+        "person/sdf.ts": "sha256-FTFBTiOGb8two8/2Sk4eZ5L29AnPUaKZ8bM9IyXi+P8=",
+        "person/shape.ts": "sha256-VRfuArOPcZ5GpEcky+UynhA8RmRkEwwoF5hnOjHDRQY=",
+        "person/spec.ts": "sha256-EF0W2VKI9BzqNxgr3i3G2rG0z2IaCxGpzOhX0BL2fRA=",
+        "person/swim.ts": "sha256-+uRbVosTXWmRlRcMT/aRizZkjY1hsWlf2BGlHDnhRk0=",
+        "person/types.ts": "sha256-+ajDdoKYWiNSDccnUfhM43kki6dWWXh3cRpigIj1yow=",
+        "water/trail.tsx": "sha256-A5+/B5ArUaOfkN04u/GHcZ9Tk/5IZnYxKOHIveGUIEg=",
+        "water/wake.ts": "sha256-CeOOM3ihz2OD2nhQqHDKu4n7siOvHUsxCPf/cqEdL4I="
+      }
+    },
+    "pillar": {
+      "registry": "0.20.0",
+      "files": {
+        "Pillar.tsx": "sha256-N5nHZjIhSgd3h6vkflnX4dHPPaYhGlQNGzW/VbMIBG0="
+      }
+    },
+    "plant": {
+      "registry": "0.20.0",
+      "files": {
+        "Plant.tsx": "sha256-ASqzXQHIuOUfqKtARuAMwjp7odwL4v2NsfBEKqXUfUY="
+      }
+    },
+    "player": {
+      "registry": "0.20.0",
+      "files": {
+        "nodes/lens.ts": "sha256-jp4uMtcFz6QhTzAMjh+lq3eji3d5ik1nI57YrhMGmrY=",
+        "nodes/uniforms.ts": "sha256-vO/VM4XmLXh60gwIdNgvQxGguRHRK6wAvCgHYGg4qnE=",
+        "Player.tsx": "sha256-Zxfw+ffHCr0HHJfi9Kt1qMe8GEli28Og7cex3lcfDFk=",
+        "player/boom.ts": "sha256-4Ltrfw54hLKUtM88ibVstyeTpX/lMH08jd5UUnc/LH8=",
+        "player/climb.ts": "sha256-6DIo5FnUZ2F4YRmYC99auAp3PkKmYcwsG3+INt3/rv0=",
+        "player/PaniniLens.tsx": "sha256-rjiC5MVFiQ/fmjIP6b6rCBfNjEbf75m0WdtZ+B3RWhU=",
+        "player/swim.ts": "sha256-tJ5jCKB4ZT0rRMM6yrI4qscOyd7apzvX75SC28sQ2dI=",
+        "player/Underwater.tsx": "sha256-7k1SzVjmgm9zVsMCeYo/jHcj3SeKOSLWKKMxrhHkDfA=",
+        "water/trail.tsx": "sha256-A5+/B5ArUaOfkN04u/GHcZ9Tk/5IZnYxKOHIveGUIEg=",
+        "water/wake.ts": "sha256-CeOOM3ihz2OD2nhQqHDKu4n7siOvHUsxCPf/cqEdL4I="
+      }
+    },
+    "road": {
+      "registry": "0.20.0",
+      "files": {
+        "Road.tsx": "sha256-/WBy+piV7aS1maDXiIg31/GzR+VrfGV1H04+IQzLZ+Y="
+      }
+    },
+    "rocks": {
+      "registry": "0.20.0",
+      "files": {
+        "Rocks.tsx": "sha256-dIjE9x5Ptsoh0jTEtNsObdeGMiKDhcw7CYzuvu/aw6A="
+      }
+    },
+    "roof": {
+      "registry": "0.20.0",
+      "files": {
+        "Roof.tsx": "sha256-0Qy3kbnBdizHuZziwx7D/OUK21qZsqs7sVGvoZol/mE="
+      }
+    },
+    "room": {
+      "registry": "0.20.0",
+      "files": {
+        "composites/room.json": "sha256-zqmRzHUAWjYrR2A+UV79DhkpPGQ3dk5cklSLGqjoatg="
+      }
+    },
+    "rug": {
+      "registry": "0.20.0",
+      "files": {
+        "Rug.tsx": "sha256-PsnGxSVnm0fCz8omVyDsk6URaoZD+GRDSyxCuI6Y/gM="
+      }
+    },
+    "sailboat": {
+      "registry": "0.20.0",
+      "files": {
+        "Sailboat.tsx": "sha256-YTbxz4VMhLmZVHOAFI9VUXNugBsWmc1arouYIi//MtY="
+      }
+    },
+    "shelf": {
+      "registry": "0.20.0",
+      "files": {
+        "Shelf.tsx": "sha256-beO9u9nxKAJjUUci2FDXxhv5vp7Rvp4phq5tLvJTHg8="
+      }
+    },
+    "ship": {
+      "registry": "0.20.0",
+      "files": {
+        "Ship.tsx": "sha256-n6iZSLtkLml7AVpjXD/xPlAiSRv+apIqpmm7ftw1jCo=",
+        "ship/decks.ts": "sha256-BO/EiuXOWSsUioS9TUzlxFIvt+pvtD14HiF8fDoAskI=",
+        "ship/fittings.ts": "sha256-eo6kFWRZlkLkTacWq0NpwTRfwsTud1OzztRhCinJb1o=",
+        "ship/Furnishing.tsx": "sha256-qagSa/PZvHR7s5xH28QfDHDPLCA3Pm4oXpyPIy46Yck=",
+        "ship/hull.ts": "sha256-cpvyDP8kha+Kjq6XFLZmiricG9FrsSzXtZHeJG/lPzE=",
+        "ship/mesh.ts": "sha256-6mtESFdyzoZZ5S6XgVhCEGKwknNNkJo4F/rVCHeNTyE=",
+        "ship/parts.tsx": "sha256-fMacUZ8HQJe/T1okTaF+mGG40aR+mCiUJNUsCz4k8wc=",
+        "ship/Rig.tsx": "sha256-Co3SHbLXtrKUpaKITl5ylvSGRqTvgvNAnKrO2f8+btI=",
+        "ship/rigging.ts": "sha256-YZkV9Lf8wusvOhheLV02tU7DVP/8VeOxeNMLEY9JvG8=",
+        "surfaces/ship.ts": "sha256-dQOuCsNN6XYfxo0SQWZqQChyx58XTXKNEFFxfhHr7Sc="
+      }
+    },
+    "shore": {
+      "registry": "0.20.0",
+      "files": {
+        "Shore.tsx": "sha256-K8v1eXKvEVwXDowdpyJu/EOAe2RM9WMg9n8GvSHUET8=",
+        "surfaces/shore.ts": "sha256-ecyHeQhM5+D/Swpvdtix3jQSsuqIJyR51FHMJrsuqA4="
+      }
+    },
+    "sign": {
+      "registry": "0.20.0",
+      "files": {
+        "nodes/text.ts": "sha256-sKp81MdFYNoDAltDwFXxpTdDLu2xweISd1hnrbeIFrk=",
+        "nodes/uniforms.ts": "sha256-vO/VM4XmLXh60gwIdNgvQxGguRHRK6wAvCgHYGg4qnE=",
+        "Sign.tsx": "sha256-qRkuE9+BkAExZRT9ijqZojbezFXjF77Fqb2WZ2cBcHo="
+      }
+    },
+    "signpost": {
+      "registry": "0.20.0",
+      "files": {
+        "Signpost.tsx": "sha256-0qjswt5tmWn/OmKUgUMzvnBZYeLHVssazjmm4Haz3UA="
+      }
+    },
+    "sky": {
+      "registry": "0.20.0",
+      "files": {
+        "nodes/noise.ts": "sha256-s2tV3P9hfuj/1igKfEMN/au/tPV61FA58p2Bl/Y0T0c=",
+        "nodes/portal.ts": "sha256-SHvyg4vSnmxRdrcJY7yzM6MjMMJfQctXO6Bb3r22Jxc=",
+        "nodes/sky.ts": "sha256-769ZOPuleKmfvbgenUsClLn3RYQJ/BqGCQGFznfW858=",
+        "nodes/uniforms.ts": "sha256-vO/VM4XmLXh60gwIdNgvQxGguRHRK6wAvCgHYGg4qnE=",
+        "Sky.tsx": "sha256-dDhsQDfC9inHoVh84gGPiAVJGTu2NnINmNIKRN+P/DM="
+      }
+    },
+    "staircase": {
+      "registry": "0.20.0",
+      "files": {
+        "Staircase.tsx": "sha256-vax9ApZvRCd9rx59Gz8HTffgAX6Y2pNaWqhMBOmnvTo="
+      }
+    },
+    "stool": {
+      "registry": "0.20.0",
+      "files": {
+        "Stool.tsx": "sha256-P0Ktjc1aiDFcrljycCEwz19lyA2xpEBeu6lfSJrlW0U="
+      }
+    },
+    "table": {
+      "registry": "0.20.0",
+      "files": {
+        "Table.tsx": "sha256-89zd1NlX12p2nb5zF1UshkRT196iyUIEVmLU5wurDO4="
+      }
+    },
+    "tableware": {
+      "registry": "0.20.0",
+      "files": {
+        "Tableware.tsx": "sha256-X+92oEq6ji0FjWa3NPL3jNnQq4aHpIZy7lygIma/0+A="
+      }
+    },
+    "tent": {
+      "registry": "0.20.0",
+      "files": {
+        "Tent.tsx": "sha256-GfNLLg+whAEMds5i1zVFP5KH+5mDgg+L5I6h5FLfBZ0="
+      }
+    },
+    "terrain": {
+      "registry": "0.20.0",
+      "files": {
+        "surfaces/terrain.ts": "sha256-qUZXbxc0nX+IzQycnTTlnPwti1QfKVq/d41J9m+ExEE=",
+        "Terrain.tsx": "sha256-J/M/YR/WVJidFkDZLI3jmH9InD+I88hHFzhwMqLZXko="
+      }
+    },
+    "tikitorch": {
+      "registry": "0.20.0",
+      "files": {
+        "TikiTorch.tsx": "sha256-n0lde2s9i1CDTWkgNgJhkkvICGfoaBXhy0PI9m8I4Gg="
+      }
+    },
+    "trees": {
+      "registry": "0.20.0",
+      "files": {
+        "Trees.tsx": "sha256-hOJRfVe53kHg4inX2BBVl5JKr2BWIBzwzj/NIOdGrZU="
+      }
+    },
+    "wall": {
+      "registry": "0.20.0",
+      "files": {
+        "Wall.tsx": "sha256-qJoYxUVNMtD+GCr60msdeImbj5XjUtf4IgrxWB6yhLo="
+      }
+    },
+    "well": {
+      "registry": "0.20.0",
+      "files": {
+        "Well.tsx": "sha256-7dtueYijA9kNQjhFOePqs3lIDZT5OfOyKk9tIUcAYnY="
+      }
+    },
+    "windmill": {
+      "registry": "0.20.0",
+      "files": {
+        "Windmill.tsx": "sha256-fMwEJO7yuzHsi0GH1K+4yeNOSd42FX8kZ8ULr75Tkxw="
+      }
+    },
+    "window": {
+      "registry": "0.20.0",
+      "files": {
+        "Window.tsx": "sha256-5yZSpa2G6yItFVCnvey5kEytR+eOgN9NZ6yEJKUdGw4="
+      }
+    }
+  }
+}

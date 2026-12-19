@@ -3,14 +3,15 @@
 // decisions #5). Pure procedural geometry sized to the Player capsule envelope
 // (~1.3 units tall, centered at the capsule origin); no physics of its own.
 //
-// Animation: an idle/walk/run gait driven off the same keyboard intent `ecctrl` reads
-// (drei `useKeyboardControls`), so limbs swing when the player moves and pump faster when
-// running — no dependency on `ecctrl` internals or the character rigidbody. Kept
-// self-contained so the gait layer can later be lifted into a runek avatar component.
+// Animation: an idle/walk/run gait, a swim and a ladder climb. Under a Runek `Player` they follow
+// the avatar's own motion (`PlayerMotionContext`), so they hold for a touch stick as for the keys.
+// Aboard and overboard in the East Blue there is no `Player`, and the gait follows the keyboard
+// intent (drei `useKeyboardControls`) that `Helm` moves the figure by.
 
 import { useKeyboardControls } from '@react-three/drei'
 import { useFrame } from '@react-three/fiber'
-import { type RefObject, useRef } from 'react'
+import { PlayerMotionContext } from '@runek/core'
+import { type RefObject, useContext, useRef } from 'react'
 import type { Group } from 'three'
 
 export interface StrawHatFigureProps {
@@ -28,6 +29,8 @@ export interface StrawHatFigureProps {
   hairColor?: string
   /** Stand still whatever the keys say, while it's true: at a wheel, say, where they steer. */
   still?: RefObject<boolean>
+  /** Swimming, for whoever carries the figure without a `Player`. */
+  afloat?: boolean
 }
 
 // Limb pivots (hips/shoulders), so a leg/arm swings from its joint rather than its center.
@@ -43,6 +46,16 @@ const WALK_AMP = 0.55 // peak leg swing (rad)
 const RUN_AMP = 0.95
 const ARM_RATIO = 0.75 // arms swing a bit less than legs
 const RESPONSE = 12 // how fast the gait eases in/out (higher = snappier)
+const WALKS_AT = 0.3 // speed that counts as moving, and as running (units/s)
+const RUNS_AT = 3.6
+
+// Swimming: upright and treading when still, lying along the way it goes when moving.
+const STROKE_OMEGA = 6
+const SWIM_RESPONSE = 6
+const PRONE = 1.35 // how far the body tips forward (rad)
+const TREAD_RISE = 0.2 // lifts the chin clear of the water a `Player` floats in
+const PRONE_RISE = 0.34 // and the back up to the surface
+const RUNG = 0.3 // a ladder's rung spacing: one reach of a hand
 
 export function StrawHatFigure({
   vestColor = '#d33a2f',
@@ -52,7 +65,9 @@ export function StrawHatFigure({
   skinColor = '#e8b98c',
   hairColor = '#1c1c1c',
   still,
+  afloat = false,
 }: StrawHatFigureProps) {
+  const motion = useContext(PlayerMotionContext)
   const root = useRef<Group>(null)
   const legL = useRef<Group>(null)
   const legR = useRef<Group>(null)
@@ -65,35 +80,68 @@ export function StrawHatFigure({
   const phase = useRef(0)
   const moving = useRef(0) // 0 idle → 1 walking
   const running = useRef(0) // 0 walk → 1 run
+  const wet = useRef(0) // 0 on foot → 1 swimming
+  const prone = useRef(0) // 0 upright → 1 lying forward in the water
+  const climbing = useRef(0) // 0 → 1 on a ladder or hauling out
 
   useFrame((_, rawDelta) => {
     const delta = Math.min(rawDelta, 0.05) // clamp to survive tab-out hitches
     const k = 1 - Math.exp(-RESPONSE * delta)
 
     const keys = getKeys()
-    const wantsMove =
-      !still?.current && (keys.forward || keys.backward || keys.leftward || keys.rightward)
+    const m = motion?.current
+    const wantsMove = m
+      ? m.speed > WALKS_AT
+      : !still?.current && (keys.forward || keys.backward || keys.leftward || keys.rightward)
+    const wantsRun = m ? m.speed > RUNS_AT : keys.run
     moving.current += ((wantsMove ? 1 : 0) - moving.current) * k
-    running.current += ((wantsMove && keys.run ? 1 : 0) - running.current) * k
+    running.current += ((wantsMove && wantsRun ? 1 : 0) - running.current) * k
 
-    const omega = WALK_OMEGA + (RUN_OMEGA - WALK_OMEGA) * running.current
-    phase.current += delta * omega * moving.current
+    const swim = m ? m.swim : afloat ? 'swim' : null
+    const deep = swim != null && swim !== 'swim'
+    const onLadder = m?.climb != null || m?.ledge != null
+    const ks = 1 - Math.exp(-SWIM_RESPONSE * delta)
+    wet.current += ((swim ? 1 : 0) - wet.current) * ks
+    prone.current += ((swim && (deep || wantsMove) ? 1 : 0) - prone.current) * ks
+    climbing.current += ((onLadder ? 1 : 0) - climbing.current) * k
+    const dry = (1 - wet.current) * (1 - climbing.current)
 
-    const legAmp = moving.current * (WALK_AMP + (RUN_AMP - WALK_AMP) * running.current)
-    const armAmp = legAmp * ARM_RATIO
+    const gait = WALK_OMEGA + (RUN_OMEGA - WALK_OMEGA) * running.current
+    phase.current +=
+      delta * (gait * moving.current * (1 - wet.current) + STROKE_OMEGA * wet.current)
+
     const swing = Math.sin(phase.current)
+    const legAmp = dry * moving.current * (WALK_AMP + (RUN_AMP - WALK_AMP) * running.current)
+    const armAmp = legAmp * ARM_RATIO
 
-    if (legL.current) legL.current.rotation.x = swing * legAmp
-    if (legR.current) legR.current.rotation.x = -swing * legAmp
+    // Lying forward the arms pull over in turn, as a crawl; under water they point ahead. Upright
+    // they scull out in front.
+    const lying = wet.current * prone.current
+    const treading = wet.current - lying
+    const kick = wet.current * 0.3 * Math.sin(phase.current * (1 + prone.current))
+    const reach = deep ? -Math.PI : 0
+    const crawl = deep ? 0 : -(phase.current % (Math.PI * 2))
+    // Hand over hand, a rung at a time.
+    const rung = Math.sin(((m?.climb ?? 0) / RUNG) * Math.PI) * 0.35 * climbing.current
+
+    if (legL.current) legL.current.rotation.x = swing * legAmp + kick - rung
+    if (legR.current) legR.current.rotation.x = -swing * legAmp - kick + rung
     // Arms counter-swing to the legs.
-    if (armL.current) armL.current.rotation.x = -swing * armAmp
-    if (armR.current) armR.current.rotation.x = swing * armAmp
+    const arm = (side: number) =>
+      side * -swing * armAmp +
+      lying * (reach + crawl + (side > 0 || deep ? 0 : Math.PI)) +
+      treading * (-1.1 + side * 0.3 * swing) +
+      climbing.current * -2.2 +
+      side * rung
+    if (armL.current) armL.current.rotation.x = arm(1)
+    if (armR.current) armR.current.rotation.x = arm(-1)
 
     if (root.current) {
       // Vertical bounce on each footfall + a lean into a run.
-      const bounce = Math.abs(swing) * 0.05 * moving.current
-      root.current.position.y = bounce
-      root.current.rotation.x = -0.16 * running.current
+      const bounce = Math.abs(swing) * 0.05 * moving.current * dry
+      const rise = deep ? 0 : treading * TREAD_RISE + lying * PRONE_RISE
+      root.current.position.y = bounce + rise
+      root.current.rotation.x = -0.16 * running.current * dry + PRONE * lying
     }
   })
 

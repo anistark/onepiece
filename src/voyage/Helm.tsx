@@ -109,7 +109,7 @@ const SWIMMER_HULL: Vessel['hull'] = [0.4, 0.6, 0.4]
 const CLIMB_ABOARD = 5
 const WATER_BOOM = 5
 /** How deep the swimmer's figure sits, and the least water a swimmer can use. */
-const AFLOAT = -0.45
+const AFLOAT = -0.6
 const SHOAL = -0.5
 /** The figure's origin sits a little under the capsule's centre, so its sandals meet the deck. */
 const FIGURE_DROP = 0.1
@@ -595,7 +595,7 @@ export function Helm({
           </group>
         </group>
         <group ref={swimmerFigure} visible={false}>
-          <StrawHatFigure />
+          <StrawHatFigure afloat />
         </group>
       </Dynamic>
     </>

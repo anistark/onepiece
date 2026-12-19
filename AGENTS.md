@@ -59,6 +59,9 @@ plan/                             internal versioned roadmap (git-ignored), read
 and owned by this repo, shadcn-style. The runtime is **not** vendored: components import
 `@runek/core` from npm (a normal dependency). Rules:
 
+- **`just update` moves to a new Runek release**: every component and `@runek/core` together,
+  via `npx @runek/cli update`. `runek.lock.json` records the release each component came
+  from; commit it.
 - **`just vendor` and `just vendor-local` overwrite everything in `src/runek/`** with
   `--overwrite`. Any local edit there will be clobbered, so do not patch components in
   place.
@@ -67,8 +70,8 @@ and owned by this repo, shadcn-style. The runtime is **not** vendored: component
 - **New components belong upstream too.** When an island needs a primitive Runek lacks,
   build it generic in Runek (see the next section), then vendor it in. After the catalog
   changes, update `src/registry.ts` and the `components` list in the `justfile` to match.
-- Bump `@runek/core` like any other dependency (`pnpm update @runek/core`) to pick up
-  runtime, editor, and palette improvements.
+- Don't bump `@runek/core` on its own: component source and core come from the same release,
+  so use `just update`.
 
 ## Growing the world (islands)
 
@@ -106,6 +109,7 @@ just build        # typecheck + production build
 just preview      # preview the production build
 just typecheck    # tsc --noEmit
 just check        # the verification gate (typecheck + build)
+just update       # move components and @runek/core to the newest Runek release
 just vendor       # re-pull Runek component source from the live registry
 just vendor-local # re-pull from a local ../runek checkout (or a given path)
 just clean        # remove build output + node_modules

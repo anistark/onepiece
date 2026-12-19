@@ -16,7 +16,8 @@ export interface OffingProps extends WorldComponentProps {
   zRange: [number, number]
 }
 
-/** Round her hull and down to the seabed, since on an island you wade along the bottom. */
+/** Round her hull, from the seabed to over the head of her boarding ladder, so diving under her or
+ *  climbing up to her deck keeps the prompt. */
 const BOARDING_ZONE: [number, number, number] = [22, 18, 42]
 const SEABED = -12
 

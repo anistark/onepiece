@@ -22,7 +22,7 @@ trim the sails, and she keeps sailing when you let go. **E** goes ashore at a po
 
 **Space** at a ledge climbs it: the rail, the wheel housing, the ram's head at her prow. Go over
 the side and you swim, and she heaves to so you can catch her; **B** climbs back aboard. You can
-also wade out to her from an island and board her from the water.
+also swim out to her from an island and board her from the water.
 
 The **✎ Edit** toggle switches to an orbit-camera editor: click a component to
 select it, move/rotate with gizmos, add/duplicate/delete nodes, undo with ⌘Z,
@@ -47,6 +47,7 @@ component source is **copied** under [`src/runek/`](./src/runek) via the
 repo (shadcn-style). To refresh the components:
 
 ```sh
+just update                  # moves components and @runek/core to the newest release
 just vendor                  # pulls from the live registry (runek.nullorder.org/r)
 just vendor-local            # pulls from a local ../runek checkout (unreleased work)
 just vendor-local /path/to/runek

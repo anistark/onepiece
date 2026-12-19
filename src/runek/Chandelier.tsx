@@ -3,6 +3,7 @@ import {
   rng,
   sub,
   useLight,
+  useLuminance,
   useMaterials,
   useSun,
   useWorld,
@@ -109,6 +110,7 @@ export function Chandelier({
   nightOnly = false,
 }: ChandelierProps) {
   const { unit, palette } = useWorld()
+  const { lamp } = useLuminance()
   const sun = useSun()
   const lit = on && (!nightOnly || !sun.day)
   const brass = color ?? palette.accent
@@ -193,11 +195,11 @@ export function Chandelier({
   const cupR = 0.035 * unit
   const glow = useLight({ color: lightColor, intensity, distance: 14 * unit, decay: 2 }, lit)
   const m = useMaterials({
-    metal: { color: brass, metalness: 0.75, roughness: 0.3 },
+    metal: { slot: 'metal.bare', color: brass, metalness: 0.75, roughness: 0.3 },
     bulb: {
       color: '#fff3d6',
       emissive: lightColor,
-      emissiveIntensity: lit ? 2.2 : 0,
+      emissiveIntensity: lit ? 2.2 * lamp : 0,
       toneMapped: !lit,
     },
     // Faceted, glossy, see-through glass. Real refraction (`transmission`) would make three draw
@@ -209,7 +211,7 @@ export function Chandelier({
       transparent: true,
       opacity: 0.75,
       emissive: lightColor,
-      emissiveIntensity: lit ? 0.35 : 0,
+      emissiveIntensity: lit ? 0.35 * lamp : 0,
     },
   })
 

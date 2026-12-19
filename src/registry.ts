@@ -34,6 +34,7 @@ import { Grass } from './runek/Grass'
 import { Hedge } from './runek/Hedge'
 import { Hut } from './runek/Hut'
 import { Interactable } from './runek/Interactable'
+import { Ladder } from './runek/Ladder'
 import { Lake } from './runek/Lake'
 import { Lamp } from './runek/Lamp'
 import { Level } from './runek/Level'
@@ -119,6 +120,7 @@ export const registry: ComponentRegistry = {
   House: houseComposite as unknown as CompositeDef,
   Hut,
   Interactable,
+  Ladder,
   Lake,
   Lamp,
   Level,

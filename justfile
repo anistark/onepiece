@@ -3,7 +3,7 @@
 
 # Every renderable component pulled from the Runek registry. `@runek/core` is an
 # npm dependency (package.json), not vendored — components import it directly.
-components := "player terrain level room house hut wall floor roof door window staircase stool table tent chair counter clock compass sign signpost lamp rug shelf bookshelf lake ocean shore sailboat ship fountain rocks cliff sky clouds grass trees bush flowers hedge lightrig fence flag bridge dock arch pillar well windmill path road bench bed crate barrel plant campfire tikitorch birds person palm tableware chandelier book"
+components := "player terrain level room house hut wall floor roof door window staircase stool table tent chair counter clock compass sign signpost lamp rug shelf bookshelf lake ocean shore sailboat ship fountain rocks cliff sky clouds grass trees bush flowers hedge lightrig fence flag bridge dock arch pillar well windmill path road bench bed crate barrel plant campfire tikitorch birds person palm tableware chandelier book ladder"
 
 # List available recipes
 default:
@@ -31,6 +31,11 @@ typecheck:
 
 # Full verification gate: typecheck + build
 check: build
+
+# Move every component and `@runek/core` to the newest release together, merging in
+# local edits (`npx @runek/cli diff --core latest` previews it).
+update:
+    npx @runek/cli@latest update --core latest
 
 # Re-pull Runek component source into src/runek from the live registry,
 # overwriting local copies. Components import `@runek/core` (the npm package),

@@ -1,7 +1,25 @@
 import { useFrame } from '@react-three/fiber'
-import { useWorld, type Vec3 } from '@runek/core'
-import { useMemo, useRef } from 'react'
+import { lazyModule, planeWater, useNodeRenderer, useWater, useWorld, type Vec3 } from '@runek/core'
+import { useEffect, useMemo, useRef } from 'react'
 import * as THREE from 'three'
+import type { WaterShape } from './nodes/water'
+import { swellAt, UNDERSIDE } from './surfaces/water'
+
+// The WebGPU (TSL) twin of the shader below, loaded only under a node renderer.
+const waterNodes = lazyModule(() => import('./nodes/water'))
+const WATER: WaterShape = {
+  freq: [0.045, 0.035, 0.018, 0.06, 0.09],
+  chop: 1.4,
+  eps: 1.5,
+  world: true,
+  sky: 0.5,
+  glint: [80, 0.8],
+  crest: 0.35,
+  alpha: [0.86, 0.14],
+  fog: true,
+}
+/** How far a camera under the sea sees through it, in units. */
+const CLARITY = 30
 
 export interface OceanProps {
   position?: Vec3
@@ -72,7 +90,7 @@ const FRAGMENT = /* glsl */ `
   varying vec3 vWorldPos;
   varying vec3 vNormal;
   varying float vWave;
-
+  ${UNDERSIDE}
   void main() {
     vec3 n = normalize(vNormal);
     vec3 viewDir = normalize(cameraPosition - vWorldPos);
@@ -95,18 +113,21 @@ const FRAGMENT = /* glsl */ `
     float alpha = 0.86 + fresnel * 0.14;
 
     // Blend into the world's distance fog so the far sea melts into the sky/horizon.
-    float fogF = smoothstep(uFogNear, uFogFar, distance(cameraPosition, vWorldPos));
+    float far = distance(cameraPosition, vWorldPos);
+    float fogF = smoothstep(uFogNear, uFogFar, far);
     col = mix(col, uFogColor, fogF);
     alpha = mix(alpha, 1.0, fogF);
 
-    gl_FragColor = vec4(col, alpha);
+    gl_FragColor = gl_FrontFacing ? vec4(col, alpha) : underside(n, viewDir, m, far);
   }
 `
 
-/** Procedural animated ocean (no textures), decorative (no collider). It follows the camera
- *  horizontally so it reads as open sea to the horizon, with world-space swells that stay put
- *  as it moves and a fog blend that melts the far water into the sky. The surface sits at the
- *  world ground baseline by default (CONTRACT §10); an explicit `position` height wins. */
+/** Procedural animated ocean (no textures, no collider). It follows the camera horizontally so
+ *  it reads as open sea to the horizon, with world-space swells that stay put as it moves and a
+ *  fog blend that melts the far water into the sky. The surface sits at the world ground
+ *  baseline by default (CONTRACT §10); an explicit `position` height wins. It is water a
+ *  `Player` or a `Person` swims in, riding the swell that is drawn, and it has an underside: from
+ *  below, the sky shows through a bright window overhead. */
 export function Ocean({
   position,
   rotation = [0, 0, 0],
@@ -126,8 +147,9 @@ export function Ocean({
   const w = size[0] * unit
   const d = size[1] * unit
   const meshRef = useRef<THREE.Mesh>(null)
-  const matRef = useRef<THREE.ShaderMaterial>(null)
 
+  // By its numbers: the default is a new array every render, and new uniforms restart the waves.
+  const [sunX, sunY, sunZ] = sunPosition
   const uniforms = useMemo(
     () => ({
       uTime: { value: 0 },
@@ -135,26 +157,56 @@ export function Ocean({
       uWaveSpeed: { value: waveSpeed },
       uColorDeep: { value: new THREE.Color(deep) },
       uColorShallow: { value: new THREE.Color(shallow) },
-      uSunDir: { value: new THREE.Vector3(...sunPosition).normalize() },
+      uSunDir: { value: new THREE.Vector3(sunX, sunY, sunZ).normalize() },
       uFogColor: { value: new THREE.Color('#ffffff') },
       uFogNear: { value: 1e6 },
       uFogFar: { value: 1e7 },
     }),
-    [waveHeight, waveSpeed, deep, shallow, sunPosition, unit],
+    [waveHeight, waveSpeed, deep, shallow, sunX, sunY, sunZ, unit],
   )
 
+  // Built here, not as a `<shaderMaterial>`: react-three-fiber copies the uniforms it is handed
+  // into the material, so the clock and the fog range written each frame would never reach it.
+  const nodes = useNodeRenderer() ? waterNodes() : null
+  const material = useMemo(
+    () =>
+      nodes?.waterMaterial(uniforms, WATER) ??
+      new THREE.ShaderMaterial({
+        uniforms,
+        vertexShader: VERTEX,
+        fragmentShader: FRAGMENT,
+        transparent: true,
+        // Both sides in one draw: from below it is the surface a diver looks up at.
+        side: THREE.DoubleSide,
+        forceSinglePass: true,
+      }),
+    [nodes, uniforms],
+  )
+  useEffect(() => () => material.dispose(), [material])
+
+  // The sea as figures find it: everywhere while it follows the camera, else its own patch.
+  const water = useMemo(
+    () =>
+      planeWater(() => meshRef.current, follow ? null : [w, d], {
+        wave: (_lx, _ly, x, z) =>
+          swellAt(WATER, x, z, uniforms.uTime.value * uniforms.uWaveSpeed.value) *
+          uniforms.uWaveHeight.value,
+        color: deep,
+        clarity: CLARITY * unit,
+      }),
+    [follow, w, d, uniforms, deep, unit],
+  )
+  useWater(water)
+
   useFrame((state, delta) => {
-    const mat = matRef.current
-    if (mat) {
-      mat.uniforms.uTime.value += delta
-      // Mirror the world's distance fog so the ocean horizon matches everything else.
-      const fog = state.scene.fog
-      if (fog && 'near' in fog) {
-        const linear = fog as THREE.Fog
-        mat.uniforms.uFogColor.value.copy(linear.color)
-        mat.uniforms.uFogNear.value = linear.near
-        mat.uniforms.uFogFar.value = linear.far
-      }
+    uniforms.uTime.value += delta
+    // Mirror the world's distance fog so the ocean horizon matches everything else.
+    const fog = state.scene.fog
+    if (fog && 'near' in fog) {
+      const linear = fog as THREE.Fog
+      uniforms.uFogColor.value.copy(linear.color)
+      uniforms.uFogNear.value = linear.near
+      uniforms.uFogFar.value = linear.far
     }
     if (follow && meshRef.current) {
       meshRef.current.position.x = state.camera.position.x + (position?.[0] ?? 0)
@@ -172,13 +224,10 @@ export function Ocean({
       rotation={[-Math.PI / 2 + rotation[0], rotation[1], rotation[2]]}
     >
       <planeGeometry args={[w, d, segments, segments]} />
-      <shaderMaterial
-        ref={matRef}
-        uniforms={uniforms}
-        vertexShader={VERTEX}
-        fragmentShader={FRAGMENT}
-        transparent
-      />
+      <primitive object={material} attach="material" />
     </mesh>
   )
 }
+
+// Mounted wherever the viewer is when a world streams.
+Ocean.stream = false

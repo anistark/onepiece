@@ -1,6 +1,6 @@
 import { useFrame } from '@react-three/fiber'
 import { type RapierRigidBody, useRapier } from '@react-three/rapier'
-import { useGround, useWorld, type Walker } from '@runek/core'
+import { useGround, useWorld, useZoneAwake, type Walker } from '@runek/core'
 import { type RefObject, useEffect, useMemo, useRef } from 'react'
 import { type Object3D, Vector3 } from 'three'
 import type { Route } from './route'
@@ -16,6 +16,27 @@ export interface GaitState {
   speed: number
   distance: number
 }
+
+/**
+ * A routed figure as anything else in the scene can read it: where it stands, the route time it
+ * is at, and where its route has it at any other time. For an overlay that shows where walkers
+ * are headed, or a camera that waits for one to arrive.
+ */
+export interface Routed {
+  route: WalkRoute
+  /** Where the figure's feet are now, in the world, detours included. Kept current, not a copy. */
+  at: Vector3
+  /** Its waist above its feet, in world units. */
+  waist: number
+  /** The route time it is at, in seconds. It falls behind the clock while the figure is held up. */
+  time: () => number
+  /** Where the route has the figure at route time `t`: writes the world point to `out`, on the
+   *  ground there, and returns the world yaw it faces (0 faces +z). Null before it is placed. */
+  where: (t: number, out: Vector3) => number | null
+}
+
+/** Every figure walking a route in the scene now. */
+export const routed = new Set<Routed>()
 
 /** True when something solid lies within `reach` of `from` along the horizontal (dx, dz). */
 export type SideCheck = (from: Vector3, dx: number, dz: number, reach: number) => boolean
@@ -34,6 +55,9 @@ export interface RouteDriverProps {
   waist: number
   unit: number
   blocked?: SideCheck
+  /** True while the figure is in a conversation: it stops where it is and faces the avatar, its
+   *  route clock falling behind, and makes the time up quicker than after a bump once it ends. */
+  talking?: RefObject<boolean>
   /** Called once when a trip is over, on the first frame it is (even if that was long ago). */
   onArrive?: () => void
 }
@@ -45,6 +69,8 @@ const MAX_DETOUR = 1.6
 const AVATAR_RADIUS = 0.3
 // Route seconds a held-up figure makes back per second, once the way clears.
 const CATCH_UP = 0.25
+// The same after a conversation, which can be long: a minute's talk is a minute of hurrying.
+const TALK_CATCH_UP = 1
 // Seconds between side checks while a detour holds.
 const RECHECK = 0.2
 // Closest a walker lets itself come to the avatar beyond touching: a kinematic body never gives
@@ -70,13 +96,16 @@ export function RouteDriver({
   waist,
   unit,
   blocked,
+  talking,
   onArrive,
 }: RouteDriverProps) {
-  const { player, walkers } = useWorld()
+  const { player, walkers, now = Date.now } = useWorld()
   const groundAt = useGround()
   const self = useMemo<Walker>(() => ({ x: 0, z: 0, radius }), [radius])
   const state = useRef({
     lag: 0,
+    // Making up a conversation's lag, at the quicker pace.
+    quick: false,
     offset: 0,
     target: 0,
     checked: 0,
@@ -91,6 +120,7 @@ export function RouteDriver({
       dir: new Vector3(),
       other: new Vector3(),
       avatar: new Vector3(),
+      local: new Vector3(),
     }),
     [],
   )
@@ -103,12 +133,41 @@ export function RouteDriver({
     }
   }, [walkers, self])
 
+  useEffect(() => {
+    const spawn = new Vector3()
+    const dir = new Vector3()
+    const entry: Routed = {
+      route,
+      at: last,
+      waist,
+      time: () => now() / 1000 + route.phase - state.current.lag,
+      where(t, out) {
+        const node = frame.current
+        if (!node || !state.current.started) return null
+        const p = route.sample(t)
+        spawn.setFromMatrixPosition(node.matrixWorld)
+        out.set(p.x, p.y, p.z)
+        node.localToWorld(out)
+        out.y += groundAt(out.x, out.z) - groundAt(spawn.x, spawn.z)
+        dir.set(Math.sin(p.heading), 0, Math.cos(p.heading)).transformDirection(node.matrixWorld)
+        return Math.atan2(dir.x, dir.z)
+      },
+    }
+    routed.add(entry)
+    return () => {
+      routed.delete(entry)
+    }
+  }, [route, frame, last, waist, groundAt, now])
+
+  // Out of sight in a zone, a figure isn't moved: its route is a function of time, so it is where
+  // it should be the frame its zone shows again.
+  const awake = useZoneAwake()
   useFrame((_, delta) => {
     const node = frame.current
-    if (!node) return
+    if (!node || !awake.current) return
     const dt = Math.min(delta, 0.1)
     const s = state.current
-    const t = Date.now() / 1000 + route.phase - s.lag
+    const t = now() / 1000 + route.phase - s.lag
     const p = route.sample(t)
 
     node.updateWorldMatrix(true, false)
@@ -197,15 +256,30 @@ export function RouteDriver({
         v.at.copy(last)
       }
     }
+    const talk = talking?.current === true && s.started
+    if (talk) {
+      hold = true
+      s.quick = true
+      v.at.copy(last)
+    }
     // Held time is real frame time, not the clamped step, so the route can't creep on while held.
-    s.lag = hold ? s.lag + delta : Math.max(0, s.lag - CATCH_UP * dt)
+    s.lag = hold ? s.lag + delta : Math.max(0, s.lag - (s.quick ? TALK_CATCH_UP : CATCH_UP) * dt)
+    if (s.lag === 0) s.quick = false
     last.copy(v.at)
     move(v.at)
 
     const f = facing.current
     if (f) {
-      if (!s.started) f.rotation.y = p.heading
-      else f.rotation.y += wrap(p.heading - f.rotation.y) * (1 - Math.exp(-6 * dt))
+      let heading = p.heading
+      if (talk && avatar) {
+        // Face the avatar, in the node's frame the facing turns in.
+        v.other.copy(v.avatar)
+        node.worldToLocal(v.other)
+        node.worldToLocal(v.local.copy(v.at))
+        heading = Math.atan2(v.other.x - v.local.x, v.other.z - v.local.z)
+      }
+      if (!s.started) f.rotation.y = heading
+      else f.rotation.y += wrap(heading - f.rotation.y) * (1 - Math.exp(-6 * dt))
     }
     s.started = true
     gait.current.speed = hold ? 0 : p.speed
